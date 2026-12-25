@@ -1952,6 +1952,134 @@ function atendimentoTexto(o){
   if (o.sobOrcamento===true) partes.push("Sob orçamento");
   return partes.join(" · ");
 }
+
+/* ---------- Horários de funcionamento (estruturado) ----------
+   lojas/{uid}.horarios = {seg:{aberto,abre,fecha,pausaInicio,pausaFim},...}
+   fecha menor que abre = vira a madrugada (fecha no dia seguinte).
+   Sem horários estruturados, nenhum status é inventado. */
+var DIAS_HORARIO=[
+  {chave:"seg",curto:"Seg",nome:"segunda"},{chave:"ter",curto:"Ter",nome:"terça"},
+  {chave:"qua",curto:"Qua",nome:"quarta"},{chave:"qui",curto:"Qui",nome:"quinta"},
+  {chave:"sex",curto:"Sex",nome:"sexta"},{chave:"sab",curto:"Sáb",nome:"sábado"},
+  {chave:"dom",curto:"Dom",nome:"domingo"}];
+function horaValida(v){ return /^([01]\d|2[0-3]):[0-5]\d$/.test(String(v||"")); }
+function minutosHora(v){ var p=String(v).split(":"); return Number(p[0])*60+Number(p[1]); }
+function fmtHoraMin(m){ m=((m%1440)+1440)%1440; return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0"); }
+function normalizarHorarios(h){
+  if(!h||typeof h!=="object") return null;
+  var out={}, algum=false;
+  DIAS_HORARIO.forEach(function(d){
+    var dia=h[d.chave];
+    if(dia&&typeof dia==="object"){
+      algum=true;
+      out[d.chave]={aberto:dia.aberto===true,
+        abre:horaValida(dia.abre)?dia.abre:"", fecha:horaValida(dia.fecha)?dia.fecha:"",
+        pausaInicio:horaValida(dia.pausaInicio)?dia.pausaInicio:"",
+        pausaFim:horaValida(dia.pausaFim)?dia.pausaFim:""};
+    }else out[d.chave]={aberto:false,abre:"",fecha:"",pausaInicio:"",pausaFim:""};
+  });
+  return algum?out:null;
+}
+function resumoHorarios(h){
+  h=normalizarHorarios(h); if(!h) return "";
+  var grupos=[];
+  DIAS_HORARIO.forEach(function(d,i){
+    var dia=h[d.chave];
+    if(!dia.aberto||!dia.abre||!dia.fecha) return;
+    var texto=dia.abre+"–"+dia.fecha
+      +((dia.pausaInicio&&dia.pausaFim)?" (pausa "+dia.pausaInicio+"–"+dia.pausaFim+")":"");
+    var ultimo=grupos[grupos.length-1];
+    if(ultimo&&ultimo.texto===texto&&ultimo.fim===i-1){ ultimo.fim=i; }
+    else grupos.push({inicio:i,fim:i,texto:texto});
+  });
+  if(!grupos.length) return "Fechada todos os dias";
+  return grupos.map(function(g){
+    var dias=g.inicio===g.fim?DIAS_HORARIO[g.inicio].curto
+      :DIAS_HORARIO[g.inicio].curto+" a "+DIAS_HORARIO[g.fim].curto;
+    return dias+" "+g.texto;
+  }).join(" · ");
+}
+function agoraPartesSP(agora){
+  agora=agora||new Date();
+  try{
+    var partes=new Intl.DateTimeFormat("en-US",{timeZone:"America/Sao_Paulo",
+      weekday:"short",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(agora);
+    var mapa={}; partes.forEach(function(p){ mapa[p.type]=p.value; });
+    var dias={Mon:0,Tue:1,Wed:2,Thu:3,Fri:4,Sat:5,Sun:6};
+    return {dia:dias[mapa.weekday], minutos:(Number(mapa.hour)%24)*60+Number(mapa.minute)};
+  }catch(e){
+    return {dia:(agora.getDay()+6)%7, minutos:agora.getHours()*60+agora.getMinutes()};
+  }
+}
+function statusHorarios(h, agora){
+  h=normalizarHorarios(h); if(!h) return null;
+  var agoraP=agoraPartesSP(agora), hoje=agoraP.dia, agoraMin=agoraP.minutos;
+  var intervalos=[];
+  for(var offset=-1;offset<=8;offset++){
+    var idx=((hoje+offset)%7+7)%7, dia=h[DIAS_HORARIO[idx].chave];
+    if(!dia.aberto||!dia.abre||!dia.fecha||dia.abre===dia.fecha) continue;
+    var abre=minutosHora(dia.abre), fecha=minutosHora(dia.fecha);
+    var inicio=offset*1440+abre, fim=offset*1440+fecha+(fecha<abre?1440:0);
+    var pausa=null;
+    if(dia.pausaInicio&&dia.pausaFim&&dia.pausaInicio<dia.pausaFim){
+      var pi=minutosHora(dia.pausaInicio), pf=minutosHora(dia.pausaFim);
+      if(fecha<abre&&pi<abre){ pi+=1440; pf+=1440; }
+      pausa={inicio:offset*1440+pi, fim:offset*1440+pf};
+      if(!(pausa.inicio>inicio&&pausa.fim<fim)) pausa=null;
+    }
+    intervalos.push({inicio:inicio,fim:fim,pausa:pausa,offset:offset,idx:idx});
+  }
+  for(var i=0;i<intervalos.length;i++){
+    var iv=intervalos[i];
+    if(agoraMin>=iv.inicio&&agoraMin<iv.fim){
+      if(iv.pausa&&agoraMin>=iv.pausa.inicio&&agoraMin<iv.pausa.fim)
+        return {aberta:false, rotulo:"Fechada · reabre às "+fmtHoraMin(iv.pausa.fim)};
+      return {aberta:true, rotulo:"Aberta agora · fecha às "+fmtHoraMin(iv.fim)};
+    }
+  }
+  var proximo=null;
+  intervalos.forEach(function(iv){
+    [iv.inicio, iv.pausa?iv.pausa.fim:null].forEach(function(t){
+      if(t!=null&&t>agoraMin&&(proximo==null||t<proximo)) proximo=t;
+    });
+  });
+  if(proximo==null) return {aberta:false, rotulo:"Fechada"};
+  var diasAte=Math.floor(proximo/1440), quando;
+  if(diasAte<=0) quando="hoje";
+  else if(diasAte===1) quando="amanhã";
+  else quando=DIAS_HORARIO[((hoje+diasAte)%7+7)%7].nome;
+  return {aberta:false, rotulo:"Fechada · abre "+quando+" às "+fmtHoraMin(proximo)};
+}
+
+function statusDaLoja(loja, agora){ return statusHorarios(loja?loja.horarios:null, agora); }
+function tagStatusHtml(loja){
+  var st=statusDaLoja(loja);
+  if(!st) return "";
+  return '<span class="tag '+(st.aberta?'on':'off')+'" data-status-loja="'+esc(loja.id||"")+'">'+esc(st.rotulo)+'</span>';
+}
+function ordenarLojasPorStatus(lista){
+  return lista.slice().sort(function(a,b){
+    function rank(l){ var st=statusDaLoja(l); return st?(st.aberta?0:1):2; }
+    return (rank(a)-rank(b)) || String(a.nome||"").localeCompare(String(b.nome||""),"pt-BR");
+  });
+}
+var assinaturaStatus="";
+function atualizarStatusPeloRelogio(){
+  if(!lojasCache) return;
+  var assinatura=lojasCache.map(function(l){ var st=statusDaLoja(l); return st?st.rotulo:"-"; }).join("|");
+  if(assinatura===assinaturaStatus) return;
+  assinaturaStatus=assinatura;
+  renderLojas(); aplicarBusca();
+  document.querySelectorAll("[data-status-loja]").forEach(function(el){
+    var id=el.getAttribute("data-status-loja");
+    var loja=(catalogoAtual&&catalogoAtual.loja&&catalogoAtual.loja.id===id)?catalogoAtual.loja
+      :(lojasCache||[]).filter(function(l){return l.id===id;})[0];
+    var st=loja?statusDaLoja(loja):null;
+    if(st){ el.textContent=st.rotulo; el.className="tag "+(st.aberta?"on":"off"); }
+  });
+}
+setInterval(atualizarStatusPeloRelogio, 60000);
+document.addEventListener("visibilitychange", function(){ if(!document.hidden) atualizarStatusPeloRelogio(); });
 function iniciaisLoja(nome){
   var partes = String(nome||"").trim().split(/\s+/).filter(Boolean);
   if (!partes.length) return "";
@@ -1988,7 +2116,7 @@ function lojaCardHtml(loja){
     + '<span class="loja-seta" aria-hidden="true"><svg class="icon"><use href="#i-back"/></svg></span></span>'
     + '<span class="loja-meta">'
     + '<span class="tag">'+esc(nicho)+'</span>'
-    + '<span class="tag '+(loja.aberto?'on':'off')+'">'+(loja.aberto?'Aberta agora':'Fechada no momento')+'</span>'
+    + tagStatusHtml(loja)
     + promoTag
     + '</span>'
     + (loja.horario ? '<span class="loja-linha"><svg class="icon-sm" aria-hidden="true"><use href="#i-clock"/></svg><span>'+esc(loja.horario)+'</span></span>' : '')
@@ -2075,7 +2203,7 @@ function renderLojas(){
     });
     return;
   }
-  area.innerHTML = '<div class="lojas-grid">'+filtradas.map(lojaCardHtml).join("")+'</div>';
+  area.innerHTML = '<div class="lojas-grid">'+ordenarLojasPorStatus(filtradas).map(lojaCardHtml).join("")+'</div>';
   ligarCardsLoja(area);
 }
 async function carregarLojas(){
@@ -2091,6 +2219,7 @@ async function carregarLojas(){
     lojasCache = null;
     lojasErro = msgErro(e);
   }
+  assinaturaStatus=(lojasCache||[]).map(function(l){ var st=statusDaLoja(l); return st?st.rotulo:"-"; }).join("|");
   renderNichos();
   renderLojas();
   aplicarBusca();
@@ -2133,7 +2262,7 @@ function aplicarBusca(){
     $("searchReset").addEventListener("click", limparBusca);
     return;
   }
-  area.innerHTML = '<div class="lojas-grid">'+achadas.map(lojaCardHtml).join("")+'</div>';
+  area.innerHTML = '<div class="lojas-grid">'+ordenarLojasPorStatus(achadas).map(lojaCardHtml).join("")+'</div>';
   ligarCardsLoja(area);
 }
 searchInput.addEventListener("input", aplicarBusca);
@@ -2521,7 +2650,7 @@ async function abrirLoja(lojaId, opcoes){
       + '<h1>'+esc(loja.nome||"Loja parceira")+'</h1>'
       + '<div class="loja-meta">'
       + '<span class="tag">'+esc(nicho)+'</span>'
-      + '<span class="tag '+(loja.aberto?'on':'off')+'">'+(loja.aberto?'Aberta agora':'Fechada no momento')+'</span></div>'
+      + tagStatusHtml(loja) + '</div>'
       + (loja.descricao ? '<p style="color:var(--muted);line-height:1.55;margin-top:10px">'+esc(loja.descricao)+'</p>' : '')
       + '<div class="loja-info">'+info+'</div>'
       + nichoInfoHtml
