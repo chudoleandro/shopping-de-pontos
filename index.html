@@ -1051,6 +1051,10 @@ var lojasErro = null;
 var extratoCache = [];
 var conhecidasCache = [];
 var fluxoOcupado = false;   // cadastro/vínculo em andamento: segura o onAuthStateChanged
+var presencaTimer = null;   // heartbeat "online agora" (só o admin vê)
+var presencaUid = null;
+var presencaErroAvisado = false;
+var paginaAtualShopping = "inicio";
 var lojaAbertaId = null;
 
 function esconderSplash(){ $("splash").hidden = true; }
@@ -1165,7 +1169,9 @@ function validarDadosPessoais(p){
 /* ---------- Navegação ---------- */
 var VIEWS = ["inicio","painel","rede","loja"];
 function mostrar(view){
+  paginaAtualShopping = view;
   VIEWS.forEach(function(v){ $("view-"+v).classList.toggle("active", v===view); });
+  if (presencaUid) gravarPresencaShopping(true);
   document.querySelectorAll("[data-nav]").forEach(function(b){
     if (b.closest(".bottomnav") || b.closest(".topnav"))
       b.classList.toggle("active", b.getAttribute("data-nav")===view);
@@ -1260,9 +1266,52 @@ function exigirSdk(alertId){
   return false;
 }
 
+/* ---------- Presença "online agora" (heartbeat p/ o admin) ----------
+   Grava só online/ultimoVisto/ultimoPing/paginaAtual no próprio
+   usuarios/{uid}. Sem CPF/senha. Falha nunca trava o shopping. */
+function gravarPresencaShopping(online){
+  if (!FB || !presencaUid) return Promise.resolve();
+  var F = FB.F;
+  return F.updateDoc(F.doc(FB.db, "usuarios", presencaUid), {
+    online: !!online,
+    ultimoVisto: F.serverTimestamp(),
+    ultimoPing: F.serverTimestamp(),
+    paginaAtual: paginaAtualShopping
+  }).catch(function(e){
+    if (!presencaErroAvisado){ presencaErroAvisado = true;
+      if (window.console && console.warn) console.warn("Presença online não gravou (regras/rede):", e && e.code); }
+  });
+}
+function iniciarPresencaShopping(user){
+  if (!user) return;
+  if (presencaUid === user.uid && presencaTimer) { gravarPresencaShopping(true); return; }
+  pararPresencaShopping(false);
+  presencaUid = user.uid; presencaErroAvisado = false;
+  gravarPresencaShopping(true);
+  presencaTimer = setInterval(function(){ gravarPresencaShopping(true); }, 30000);
+}
+function pararPresencaShopping(marcarOffline){
+  if (presencaTimer){ clearInterval(presencaTimer); presencaTimer = null; }
+  var uid = presencaUid; presencaUid = null;
+  if (marcarOffline && uid && FB){
+    var F = FB.F;
+    return F.updateDoc(F.doc(FB.db, "usuarios", uid), {
+      online:false, ultimoVisto:F.serverTimestamp(),
+      ultimoPing:F.serverTimestamp(), paginaAtual:paginaAtualShopping
+    }).catch(function(){});
+  }
+  return Promise.resolve();
+}
+window.addEventListener("pagehide", function(){ if (presencaUid) gravarPresencaShopping(false); });
+window.addEventListener("beforeunload", function(){ if (presencaUid) gravarPresencaShopping(false); });
+document.addEventListener("visibilitychange", function(){
+  if (!document.hidden && presencaUid) gravarPresencaShopping(true);
+});
+
 /* ---------- Sessão: decide a tela pelo tipo de conta ---------- */
 async function tratarUsuario(user){
   if (!user){
+    pararPresencaShopping(false);
     cliente = null;
     mostrarAuth("main");
     return;
@@ -1272,6 +1321,7 @@ async function tratarUsuario(user){
     var F = FB.F;
     var uSnap = await F.getDoc(F.doc(FB.db, "usuarios", user.uid));
     if (uSnap.exists() && uSnap.data().tipo === "lojista"){
+      pararPresencaShopping(false);
       await FB.A.signOut(FB.auth);
       mostrarAuth("main");
       mostrarAba("entrar");
@@ -1313,6 +1363,7 @@ async function carregarCliente(clienteId, user){
   };
 }
 function entrarNoShopping(mensagem){
+  iniciarPresencaShopping(authUser);
   aplicarCliente();
   document.body.classList.add("authed");
   esconderSplash();
@@ -1341,6 +1392,7 @@ function aplicarCliente(){
 }
 async function sairDaConta(){
   fecharCarteira();
+  try { await pararPresencaShopping(true); } catch(e){}
   try { if (FB) await FB.A.signOut(FB.auth); } catch(e){}
   cliente = null; lojasCache = null; extratoCache = []; conhecidasCache = [];
   mostrarAuth("main");
@@ -1534,7 +1586,13 @@ $("forgotForm").addEventListener("submit", async function(e){
   } finally { setBusy("forgotBtnSubmit", false); }
 });
 
-/* ---------- Vitrine: lojas reais (ativa == true) ---------- */
+/* ---------- Vitrine: lojas reais aprovadas ----------
+   Status da loja (controle Nexus): 'ativa' | 'pendente' | 'bloqueada'.
+   Loja antiga sem o campo status conta como ativa. Pendente/bloqueada
+   nunca aparece na lista, na busca, no detalhe nem nas conhecidas. */
+function lojaVisivel(loja){
+  return !!loja && loja.ativa===true && (!loja.status || loja.status==="ativa");
+}
 function estadoVazioLojas(){
   return '<div class="empty"><div class="empty-ic"><svg class="icon" aria-hidden="true"><use href="#i-store"/></svg></div>'
     + '<h3>Nenhuma loja na rede ainda</h3>'
@@ -1589,7 +1647,8 @@ async function carregarLojas(){
     var F = FB.F;
     var q = F.query(F.collection(FB.db,"lojas"), F.where("ativa","==",true));
     var snap = await F.getDocs(q);
-    lojasCache = snap.docs.map(function(d){ return Object.assign({id:d.id}, d.data()); });
+    lojasCache = snap.docs.map(function(d){ return Object.assign({id:d.id}, d.data()); })
+      .filter(lojaVisivel);
     lojasCache.sort(function(a,b){ return String(a.nome||"").localeCompare(String(b.nome||""),"pt-BR"); });
   } catch(e){
     lojasCache = null;
@@ -1685,7 +1744,7 @@ async function abrirLoja(lojaId){
   try {
     var F = FB.F;
     var lSnap = await F.getDoc(F.doc(FB.db,"lojas",lojaId));
-    if (!lSnap.exists() || lSnap.data().ativa!==true){
+    if (!lSnap.exists() || !lojaVisivel(lSnap.data())){
       area.innerHTML = estadoErro("Esta loja não está disponível na rede no momento.", "lojaRetry");
       $("lojaRetry").addEventListener("click", function(){ mostrar("inicio"); });
       return;
@@ -1742,6 +1801,11 @@ async function abrirLoja(lojaId){
     var retry = $("catalogoRetry");
     if (retry) retry.addEventListener("click", function(){ abrirLoja(lojaId); });
   } catch(e){
+    if (e && e.code==="permission-denied"){
+      area.innerHTML = estadoErro("Esta loja não está disponível na rede no momento.", "lojaRetry");
+      $("lojaRetry").addEventListener("click", function(){ mostrar("inicio"); });
+      return;
+    }
     area.innerHTML = estadoErro(msgErro(e), "lojaRetry");
     $("lojaRetry").addEventListener("click", function(){ abrirLoja(lojaId); });
   }
@@ -1850,9 +1914,10 @@ async function carregarExtratoEConhecidas(){
       if (conhecida){ lojas.push(conhecida); continue; }
       try {
         var s = await F.getDoc(F.doc(FB.db,"lojas",id));
-        if (s.exists()) lojas.push(Object.assign({id:s.id}, s.data()));
-        else lojas.push({id:id, nome:"Loja parceira"});
-      } catch(e2){ lojas.push({id:id, nome:"Loja parceira"}); }
+        if (s.exists() && lojaVisivel(s.data()))
+          lojas.push(Object.assign({id:s.id}, s.data()));
+        /* loja pendente/bloqueada ou removida: não aparece aqui */
+      } catch(e2){ /* sem permissão (loja suspensa): não aparece aqui */ }
     }
     conhecidasCache = lojas;
   } catch(e){ conhecidasCache = []; }
