@@ -372,23 +372,34 @@
   .loading-box .spinner{width:26px;height:26px;flex:none}
   .auth-cta[disabled]{opacity:.65;cursor:wait}
   .auth-alert button{font-weight:800;text-decoration:underline;color:inherit;padding:2px 4px}
-  .lojas-grid{display:grid;gap:14px;margin-top:16px}
-  @media (min-width:700px){ .lojas-grid{grid-template-columns:repeat(2,1fr)} }
-  @media (min-width:1020px){ .lojas-grid{grid-template-columns:repeat(3,1fr)} }
-  .loja-card{background:var(--surface);border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:var(--shadow-sm);text-align:left;padding:0;display:block;width:100%;transition:transform .15s ease}
-  .loja-card:hover{transform:translateY(-3px)}
-  .loja-foto{height:150px;background:linear-gradient(140deg,#0a8a52,#06392a);display:grid;place-items:center;color:#d9f99d;position:relative}
+  /* Vitrine compacta estilo app: miniatura pequena + informações ao lado */
+  .lojas-grid{display:grid;gap:10px;margin-top:14px}
+  @media (min-width:760px){ .lojas-grid{grid-template-columns:repeat(2,1fr);gap:12px} }
+  @media (min-width:1180px){ .lojas-grid{grid-template-columns:repeat(3,1fr)} }
+  .loja-card{background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow-sm);text-align:left;padding:11px;display:flex;gap:11px;align-items:flex-start;width:100%;min-height:96px;transition:transform .15s ease,border-color .15s ease}
+  .loja-card:hover{transform:translateY(-2px);border-color:var(--brand)}
+  .loja-card:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+  .loja-foto{flex:none;width:70px;height:70px;border-radius:16px;background:linear-gradient(140deg,#0a8a52,#06392a);display:grid;place-items:center;color:#d9f99d;position:relative;overflow:hidden}
   .loja-foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-  .loja-foto .icon{width:44px;height:44px}
-  .loja-body{padding:16px 18px 18px}
-  .loja-body h3{font-size:1.08rem;font-weight:800}
-  .loja-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-  .tag{background:var(--surface-2);color:var(--muted);font-weight:700;font-size:.78rem;padding:5px 10px;border-radius:999px}
+  .loja-foto .icon{width:30px;height:30px}
+  .loja-foto .loja-iniciais{font-weight:800;font-size:1.05rem;letter-spacing:.02em}
+  @media (min-width:760px){ .loja-foto{width:84px;height:84px} }
+  .loja-body{flex:1;min-width:0;display:block}
+  .loja-topo{display:flex;align-items:flex-start;gap:8px}
+  .loja-body h3{font-size:1rem;font-weight:800;line-height:1.25;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .loja-seta{flex:none;width:26px;height:26px;border-radius:50%;background:var(--surface-2);color:var(--muted);display:grid;place-items:center;margin-top:-2px}
+  .loja-seta .icon{width:15px;height:15px;transform:rotate(180deg)}
+  .loja-meta{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+  .tag{background:var(--surface-2);color:var(--muted);font-weight:700;font-size:.72rem;padding:3px 8px;border-radius:999px;line-height:1.35}
   .tag.on{background:var(--brand-soft);color:var(--brand)}
   .tag.off{background:var(--amber-soft);color:#9a6a00}
   .tag.promo{background:#fdecea;color:#b42318}
-  .loja-body p{color:var(--muted);font-size:.9rem;line-height:1.5;margin-top:9px}
-  .loja-pct{margin-top:12px;font-weight:800;color:var(--brand);font-size:.95rem}
+  .loja-linha{display:flex;align-items:flex-start;gap:6px;color:var(--muted);font-size:.8rem;line-height:1.35;margin-top:4px}
+  .loja-linha .icon-sm{margin-top:2px;color:var(--brand)}
+  .loja-linha span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .loja-body p{color:var(--muted);font-size:.82rem;line-height:1.35;margin-top:4px;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+  .loja-pct{margin-top:6px;font-weight:800;color:var(--brand);font-size:.86rem;line-height:1.4;display:flex;align-items:center;gap:6px}
+  .loja-pct .icon-sm{color:var(--amber)}
   .loja-hero{margin-top:18px;border-radius:26px;overflow:hidden;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow-sm)}
   .loja-hero-foto{height:210px;background:linear-gradient(140deg,#0a8a52,#06392a);display:grid;place-items:center;color:#d9f99d;position:relative}
   .loja-hero-foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -449,7 +460,7 @@
   .nicho-btn.active .nicho-n{color:#bfe9d2}
   .nicho-btn:focus-visible,.var-btn:focus-visible,.adicional:focus-visible,.prof-chip:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
   @media (min-width:1020px){ .nichos-rail{flex-wrap:wrap;overflow:visible} .nicho-btn{flex:1 1 0;width:auto;min-width:96px} }
-  .loja-extra{display:block;margin-top:9px;color:var(--muted);font-size:.85rem;line-height:1.45}
+  .loja-extra{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:4px;color:var(--muted);font-size:.8rem;line-height:1.35}
   .loja-extra strong{color:var(--ink)}
   .nicho-info{margin-top:16px;background:var(--surface-2);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
   .nicho-info h2{font-size:1rem;font-weight:800;display:flex;align-items:center;gap:8px}
@@ -1794,12 +1805,19 @@ function atendimentoTexto(o){
   if (o.sobOrcamento===true) partes.push("Sob orçamento");
   return partes.join(" · ");
 }
+function iniciaisLoja(nome){
+  var partes = String(nome||"").trim().split(/\s+/).filter(Boolean);
+  if (!partes.length) return "";
+  return (partes[0][0] + (partes.length>1 ? partes[partes.length-1][0] : "")).toUpperCase();
+}
 function lojaCardHtml(loja){
   var r = loja.regras || {};
   var nicho = nichoDaLoja(loja);
   var foto = fotoSrc(loja.fotoCapaUrl)
     ? '<img src="'+esc(fotoSrc(loja.fotoCapaUrl))+'" alt="" loading="lazy" onerror="this.remove()" />'
-    : '<svg class="icon" aria-hidden="true"><use href="#'+iconeDoNicho(nicho)+'"/></svg>';
+    : (iniciaisLoja(loja.nome)
+        ? '<span class="loja-iniciais" aria-hidden="true">'+esc(iniciaisLoja(loja.nome))+'</span>'
+        : '<svg class="icon" aria-hidden="true"><use href="#'+iconeDoNicho(nicho)+'"/></svg>');
   var extras = [];
   var profs = listaNomes(loja.profissionaisLoja);
   if (profs.length) extras.push("Profissionais: <strong>"+esc(profs.slice(0,3).join(", "))
@@ -1812,24 +1830,75 @@ function lojaCardHtml(loja){
   if (garantia) extras.push(esc(garantia));
   var atend = atendimentoTexto(loja);
   if (atend) extras.push(esc(atend));
-  return '<button type="button" class="loja-card" data-loja="'+esc(loja.id)+'">'
+  var promoCache = promoPorLoja[loja.id];
+  var promoTag = promoCache
+    ? '<span class="tag promo">'+esc(promoCache)+'</span>'
+    : '<span class="tag promo" data-promo-loja="'+esc(loja.id)+'" hidden></span>';
+  return '<button type="button" class="loja-card" data-loja="'+esc(loja.id)+'" aria-label="Abrir '+esc(loja.nome||"loja parceira")+'">'
     + '<span class="loja-foto">'+foto+'</span>'
-    + '<span class="loja-body" style="display:block">'
-    + '<h3>'+esc(loja.nome||"Loja parceira")+'</h3>'
+    + '<span class="loja-body">'
+    + '<span class="loja-topo"><h3>'+esc(loja.nome||"Loja parceira")+'</h3>'
+    + '<span class="loja-seta" aria-hidden="true"><svg class="icon"><use href="#i-back"/></svg></span></span>'
     + '<span class="loja-meta">'
     + '<span class="tag">'+esc(nicho)+'</span>'
     + '<span class="tag '+(loja.aberto?'on':'off')+'">'+(loja.aberto?'Aberta agora':'Fechada no momento')+'</span>'
+    + promoTag
     + '</span>'
+    + (loja.horario ? '<span class="loja-linha"><svg class="icon-sm" aria-hidden="true"><use href="#i-clock"/></svg><span>'+esc(loja.horario)+'</span></span>' : '')
+    + (loja.endereco ? '<span class="loja-linha"><svg class="icon-sm" aria-hidden="true"><use href="#i-home"/></svg><span>'+esc(loja.endereco)+'</span></span>' : '')
     + (loja.descricao ? '<p>'+esc(loja.descricao)+'</p>' : '')
     + (extras.length ? '<span class="loja-extra">'+extras.join(" · ")+'</span>' : '')
-    + '<span class="loja-pct" style="display:block">Devolve até '+pct(r.percentualPadrao)+' em pontos'
-    + (num(r.limitePorCompraPct,0)>0 ? ' · aceita até '+pct(r.limitePorCompraPct)+' do valor em saldo' : '')
-    + '</span></span></button>';
+    + '<span class="loja-pct"><svg class="icon-sm" aria-hidden="true"><use href="#i-coin"/></svg><span>Devolve até '+pct(r.percentualPadrao)+' em pontos'
+    + (num(r.limitePorCompraPct,0)>0 ? ' · aceita até '+pct(r.limitePorCompraPct)+' da compra em pontos' : '')
+    + '</span></span></span></button>';
+}
+/* Selo de promoção/combo no card: confere o catálogo ativo da loja
+   (leitura permitida ao cliente logado) sem travar a lista. Falhou,
+   o card fica sem selo — nunca quebra a vitrine. */
+var promoPorLoja = {};
+var promoBuscando = {};
+function marcarPromoNosCards(lojaId, texto){
+  document.querySelectorAll('[data-promo-loja="'+lojaId+'"]').forEach(function(el){
+    if (texto){ el.textContent = texto; el.hidden = false; }
+    else el.remove();
+  });
+}
+function carregarPromosDasLojas(area){
+  if (!FB || !FB.db || !FB.F) return;
+  area.querySelectorAll("[data-promo-loja]").forEach(function(el){
+    var lojaId = el.getAttribute("data-promo-loja");
+    if (!lojaId || promoBuscando[lojaId]) return;
+    if (Object.prototype.hasOwnProperty.call(promoPorLoja, lojaId)){
+      marcarPromoNosCards(lojaId, promoPorLoja[lojaId]);
+      return;
+    }
+    promoBuscando[lojaId] = true;
+    var F = FB.F;
+    var q = F.query(F.collection(FB.db,"lojas",lojaId,"catalogo"), F.where("ativo","==",true));
+    F.getDocs(q).then(function(snap){
+      var texto = "";
+      snap.docs.forEach(function(d){
+        if (texto) return;
+        var it = d.data() || {};
+        var temPromo = it.promocao===true || (it.precoPromo!=null && num(it.precoPromo,0)>0)
+          || (Array.isArray(it.variacoes) && it.variacoes.some(function(v){ return v && v.precoPromo!=null && num(v.precoPromo,0)>0; }));
+        var tipo = String(it.tipo||it.tipoItem||"").toLowerCase();
+        if (temPromo) texto = "Promoção" + (it.nome ? ": "+String(it.nome) : "");
+        else if (tipo==="combo") texto = "Combo" + (it.nome ? ": "+String(it.nome) : "");
+      });
+      promoPorLoja[lojaId] = texto;
+      marcarPromoNosCards(lojaId, texto);
+    }).catch(function(){
+      promoPorLoja[lojaId] = "";
+      marcarPromoNosCards(lojaId, "");
+    }).finally(function(){ delete promoBuscando[lojaId]; });
+  });
 }
 function ligarCardsLoja(area){
   area.querySelectorAll("[data-loja]").forEach(function(card){
     card.addEventListener("click", function(){ abrirLoja(card.getAttribute("data-loja")); });
   });
+  carregarPromosDasLojas(area);
 }
 function renderLojas(){
   var area = $("lojasArea");
