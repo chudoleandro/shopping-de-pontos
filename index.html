@@ -431,6 +431,62 @@
   .qr-fallback span{font-size:.78rem;font-weight:700;color:#5d6f64}
   .w-mov{display:flex;justify-content:space-between;gap:12px;font-size:.88rem;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.16)}
   .w-mov:last-child{border-bottom:0}
+
+  /* ---------- Nichos adaptativos ---------- */
+  .nichos-bar{margin-top:20px}
+  .nichos-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+  .nichos-head h2{font-size:1.05rem;font-weight:800}
+  .nichos-head span{color:var(--muted);font-size:.85rem;font-weight:600}
+  .nichos-rail{display:flex;gap:10px;margin-top:12px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .nichos-rail::-webkit-scrollbar{display:none}
+  .nicho-btn{flex:0 0 auto;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:7px;width:92px;padding:13px 6px 11px;border-radius:20px;background:var(--surface);border:1.5px solid var(--line);color:var(--muted);font-weight:700;font-size:.76rem;line-height:1.25;text-align:center;transition:border-color .15s,background .15s,color .15s}
+  .nicho-btn .nicho-ic{width:44px;height:44px;border-radius:15px;background:var(--brand-soft);color:var(--brand);display:grid;place-items:center}
+  .nicho-btn .nicho-ic .icon{width:23px;height:23px}
+  .nicho-btn .nicho-n{font-size:.68rem;font-weight:800;color:var(--muted)}
+  .nicho-btn:hover{border-color:var(--brand)}
+  .nicho-btn.active{background:var(--brand-deep);border-color:var(--brand-deep);color:#eafff2}
+  .nicho-btn.active .nicho-ic{background:rgba(255,255,255,.16);color:#a8e063}
+  .nicho-btn.active .nicho-n{color:#bfe9d2}
+  .nicho-btn:focus-visible,.var-btn:focus-visible,.adicional:focus-visible,.prof-chip:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+  @media (min-width:1020px){ .nichos-rail{flex-wrap:wrap;overflow:visible} .nicho-btn{flex:1 1 0;width:auto;min-width:96px} }
+  .loja-extra{display:block;margin-top:9px;color:var(--muted);font-size:.85rem;line-height:1.45}
+  .loja-extra strong{color:var(--ink)}
+  .nicho-info{margin-top:16px;background:var(--surface-2);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
+  .nicho-info h2{font-size:1rem;font-weight:800;display:flex;align-items:center;gap:8px}
+  .nicho-info h2 .icon{color:var(--brand)}
+  .nicho-info .loja-info{margin-top:9px}
+  .prof-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+  .prof-chip{background:var(--surface);border:1.5px solid var(--line);color:var(--ink);font-weight:700;font-size:.85rem;padding:8px 13px;border-radius:999px;display:inline-flex;align-items:center;gap:7px}
+  .prof-chip .icon-sm{color:var(--brand)}
+  button.prof-chip.sel{background:var(--brand);border-color:var(--brand);color:#fff}
+  button.prof-chip.sel .icon-sm{color:#fff}
+  .tag.esgotado{background:#fdecea;color:#b42318}
+  .tag.receita{background:var(--amber-soft);color:#9a6a00}
+  @media (prefers-color-scheme: dark){ .tag.esgotado{background:#3d1712;color:#fda29b} .tag.receita{color:#f5c04e} }
+  .item-meta{display:grid;gap:5px;margin-top:11px;color:var(--muted);font-size:.87rem;line-height:1.45}
+  .item-meta strong{color:var(--ink)}
+  .receita-warn{margin-top:11px;background:var(--amber-soft);color:#7a5200;font-weight:700;font-size:.87rem;border-radius:12px;padding:10px 12px;line-height:1.45;display:flex;gap:8px;align-items:flex-start}
+  .receita-warn .icon-sm{margin-top:2px;color:var(--amber)}
+  @media (prefers-color-scheme: dark){ .receita-warn{color:#f0d9a0} }
+  .var-group{margin-top:14px}
+  .var-group .var-lbl{font-weight:800;font-size:.85rem;display:block;margin-bottom:8px}
+  .var-opts{display:flex;flex-wrap:wrap;gap:8px}
+  .var-btn{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:14px;padding:9px 13px;font-weight:800;font-size:.88rem;line-height:1.3;text-align:left;min-height:44px}
+  .var-btn small{display:block;font-weight:700;color:var(--muted);font-size:.76rem}
+  .var-btn:hover{border-color:var(--brand)}
+  .var-btn.sel{background:var(--brand);border-color:var(--brand);color:#fff}
+  .var-btn.sel small{color:#d9f5e3}
+  .var-btn[disabled]{opacity:.45;cursor:not-allowed;text-decoration:line-through}
+  .var-btn[disabled]:hover{border-color:var(--line)}
+  .adicionais{display:grid;gap:8px}
+  .adicional{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:14px;padding:10px 13px;font-weight:700;font-size:.9rem;cursor:pointer;min-height:44px}
+  .adicional input{width:19px;height:19px;accent-color:var(--brand);flex:none;margin:0}
+  .adicional .ad-preco{margin-left:auto;font-weight:800;color:var(--brand);white-space:nowrap}
+  .adicional:has(input:checked){border-color:var(--brand);background:var(--brand-soft)}
+  .adicional:has(input:disabled){opacity:.5;cursor:not-allowed}
+  .item-card.esgotado .item-foto{filter:grayscale(.7);opacity:.75}
+  .preco .unidade{font-size:.82rem;font-weight:700;color:var(--muted)}
+  .inclui-adicionais{margin-top:5px;color:var(--muted);font-size:.84rem;font-weight:600}
 </style>
 </head>
 <body>
@@ -471,6 +527,20 @@
     <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor" stroke="none"/></symbol>
     <symbol id="i-store" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7 5.5 3h13L20 7M4 7h16v3a3 3 0 0 1-6 0 3 3 0 0 1-4 0 3 3 0 0 1-6 0Z"/><path d="M5.5 13.5V21h13v-7.5M9.5 21v-5h5v5"/></symbol>
     <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8.5" r="3.5"/><path d="M3 20c.9-3.2 3.1-4.8 6-4.8s5.1 1.6 6 4.8M16 5.6a3.5 3.5 0 0 1 0 5.9M17.8 15.5c1.7.6 2.8 2 3.2 4.5"/></symbol>
+
+    <symbol id="i-scissors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.1 7.9 20 19M8.1 16.1 20 5"/></symbol>
+    <symbol id="i-shirt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 4 3 7.5 5.5 12 8 10.5V20h8v-9.5L18.5 12 21 7.5 15.5 4a3.5 3.5 0 0 1-7 0Z"/></symbol>
+    <symbol id="i-food" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17h16M5 17a7 7 0 0 1 14 0M12 10V8.5M10 8.5h4M3 20.5h18"/></symbol>
+    <symbol id="i-wrench" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6.5a4.5 4.5 0 0 1 5.9-4.2L17 5.7l1.8 3.1 3.4-.9a4.5 4.5 0 0 1-5.9 4.6L7 21.7a2.1 2.1 0 0 1-3-3l9.2-9.3a4.5 4.5 0 0 1 1.3-2.9Z" transform="scale(.92) translate(1 1)"/></symbol>
+    <symbol id="i-paw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="10" r="1.8"/><circle cx="9.5" cy="5.8" r="1.9"/><circle cx="14.8" cy="5.8" r="1.9"/><circle cx="18.6" cy="10" r="1.8"/><path d="M12 11.5c3 0 5.5 2.6 5.5 5.2 0 1.9-1.5 3-3.4 3-1 0-1.4-.3-2.1-.3s-1.1.3-2.1.3c-1.9 0-3.4-1.1-3.4-3 0-2.6 2.5-5.2 5.5-5.2Z"/></symbol>
+    <symbol id="i-pill" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="8.5" width="17" height="8" rx="4" transform="rotate(-35 12 12)"/><path d="m9.2 6.4 5.4 7.8"/></symbol>
+    <symbol id="i-cart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2.5l2.2 11.2a1.8 1.8 0 0 0 1.8 1.4h8.3a1.8 1.8 0 0 0 1.8-1.4L21 8H6"/><circle cx="10" cy="20.4" r="1.3" fill="currentColor" stroke="none"/><circle cx="17.5" cy="20.4" r="1.3" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-briefcase" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7.5" width="18" height="12" rx="2.5"/><path d="M9 7.5V6a3 3 0 0 1 3-3h0a3 3 0 0 1 3 3v1.5M3 13h18"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+    <symbol id="i-truck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6h12v11h-12zM14.5 10h4l3 3.5V17h-7"/><circle cx="6.5" cy="17.8" r="1.9"/><circle cx="17.5" cy="17.8" r="1.9"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 5.5v5.7c0 4.4 3 7.6 7 9.3 4-1.7 7-4.9 7-9.3V5.5Z"/><path d="m9 11.5 2.2 2.2L15.5 9.5"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 2.8 20h18.4Z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.3" r="1" fill="currentColor" stroke="none"/></symbol>
   </defs>
 </svg>
 
@@ -677,7 +747,7 @@
           <p class="lead">As lojas parceiras numa rede só: cada compra devolve pontos que viram desconto na próxima loja.</p>
           <div class="searchbar" id="searchbar">
             <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
-            <input id="searchInput" type="search" placeholder="Buscar loja, serviço ou produto…" aria-label="Buscar loja, serviço ou produto" autocomplete="off" />
+            <input id="searchInput" type="search" placeholder="Buscar loja, nicho, serviço ou produto…" aria-label="Buscar loja, nicho, serviço ou produto" autocomplete="off" />
             <button class="clear" id="searchClear" aria-label="Limpar busca">✕</button>
           </div>
         </div>
@@ -691,12 +761,17 @@
       </div>
     </div>
 
+    <div class="nichos-bar" aria-label="Categorias da rede">
+      <div class="nichos-head"><h2>Categorias</h2><span>Toque para filtrar as lojas</span></div>
+      <div class="nichos-rail" id="nichosRail" role="group" aria-label="Filtrar lojas por nicho"></div>
+    </div>
+
     <div id="homeDefault">
       <div class="sec">
         <div class="sec-head">
           <div>
-            <h2>Lojas parceiras</h2>
-            <p>As lojas que entrarem na rede aparecem aqui.</p>
+            <h2 id="lojasTitulo">Lojas parceiras</h2>
+            <p id="lojasSub">As lojas que entrarem na rede aparecem aqui.</p>
           </div>
         </div>
         <div id="lojasArea">
@@ -1056,6 +1131,8 @@ var presencaUid = null;
 var presencaErroAvisado = false;
 var paginaAtualShopping = "inicio";
 var lojaAbertaId = null;
+var nichoAtivo = "Todas";   // filtro de nicho da vitrine ("Todas" ou um dos 9 nichos)
+var catalogoAtual = null;   // {itens, regras, loja} da página de loja aberta
 
 function esconderSplash(){ $("splash").hidden = true; }
 function mostrarSplash(){ $("splash").hidden = false; }
@@ -1395,6 +1472,7 @@ async function sairDaConta(){
   try { await pararPresencaShopping(true); } catch(e){}
   try { if (FB) await FB.A.signOut(FB.auth); } catch(e){}
   cliente = null; lojasCache = null; extratoCache = []; conhecidasCache = [];
+  nichoAtivo = "Todas"; catalogoAtual = null; renderNichos();
   mostrarAuth("main");
   mostrarAba("entrar");
   $("loginSenha").value = "";
@@ -1593,6 +1671,84 @@ $("forgotForm").addEventListener("submit", async function(e){
 function lojaVisivel(loja){
   return !!loja && loja.ativa===true && (!loja.status || loja.status==="ativa");
 }
+
+/* ---------- Nichos adaptativos ----------
+   9 nichos exatos da rede. A loja grava categoria=nicho e nicho=nicho
+   (Portal do Parceiro); loja antiga sem nicho — ou com categoria livre
+   que não casa com nenhum nicho — cai em "Outro" e aparece em "Todas". */
+var NICHOS = [
+  { nome:"Beleza e barbearia", icone:"i-scissors", catalogo:"Serviços" },
+  { nome:"Moda",               icone:"i-shirt",    catalogo:"Produtos" },
+  { nome:"Alimentação",        icone:"i-food",     catalogo:"Cardápio" },
+  { nome:"Oficina mecânica",   icone:"i-wrench",   catalogo:"Serviços e peças" },
+  { nome:"Pet shop",           icone:"i-paw",      catalogo:"Produtos e serviços" },
+  { nome:"Farmácia",           icone:"i-pill",     catalogo:"Produtos" },
+  { nome:"Mercado",            icone:"i-cart",     catalogo:"Produtos" },
+  { nome:"Serviços",           icone:"i-briefcase",catalogo:"Serviços" },
+  { nome:"Outro",              icone:"i-grid",     catalogo:"Catálogo" }
+];
+function semAcento(v){
+  return String(v==null?"":v).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim();
+}
+function nichoDaLoja(loja){
+  if (!loja) return "Outro";
+  var bruto = semAcento(loja.nicho || loja.categoria || "");
+  if (!bruto) return "Outro";
+  for (var i=0;i<NICHOS.length;i++)
+    if (semAcento(NICHOS[i].nome)===bruto) return NICHOS[i].nome;
+  /* categoria livre antiga: aproxima pelo termo, sem inventar nicho novo */
+  if (/barbear|beleza|salao|estetica|manicure/.test(bruto)) return "Beleza e barbearia";
+  if (/moda|roupa|vestuario|calcado|loja de roupa/.test(bruto)) return "Moda";
+  if (/aliment|restaurante|lanche|marmita|pizzaria|hamburg|padaria|doceria|acai/.test(bruto)) return "Alimentação";
+  if (/oficina|mecanica|auto|borracharia/.test(bruto)) return "Oficina mecânica";
+  if (/pet|veterinar/.test(bruto)) return "Pet shop";
+  if (/farmacia|drogaria/.test(bruto)) return "Farmácia";
+  if (/mercado|supermercado|mercearia|hortifruti/.test(bruto)) return "Mercado";
+  if (/servico/.test(bruto)) return "Serviços";
+  return "Outro";
+}
+function iconeDoNicho(nome){
+  for (var i=0;i<NICHOS.length;i++) if (NICHOS[i].nome===nome) return NICHOS[i].icone;
+  return "i-grid";
+}
+function tituloCatalogo(nome){
+  for (var i=0;i<NICHOS.length;i++) if (NICHOS[i].nome===nome) return NICHOS[i].catalogo;
+  return "Catálogo";
+}
+function lojaNoNicho(loja, nicho){
+  return !nicho || nicho==="Todas" || nichoDaLoja(loja)===nicho;
+}
+function listaNomes(v){
+  if (!Array.isArray(v)) return [];
+  return v.map(function(n){ return String(n==null?"":n).trim(); }).filter(Boolean);
+}
+function renderNichos(){
+  var rail = $("nichosRail");
+  if (!rail) return;
+  var contagem = {};
+  (lojasCache||[]).forEach(function(l){
+    var n = nichoDaLoja(l);
+    contagem[n] = (contagem[n]||0)+1;
+  });
+  var opcoes = [{nome:"Todas", icone:"i-store"}].concat(NICHOS);
+  rail.innerHTML = opcoes.map(function(o){
+    var total = o.nome==="Todas" ? (lojasCache||[]).length : (contagem[o.nome]||0);
+    var ativo = nichoAtivo===o.nome;
+    return '<button type="button" class="nicho-btn'+(ativo?' active':'')+'" data-nicho="'+esc(o.nome)+'" aria-pressed="'+ativo+'">'
+      + '<span class="nicho-ic"><svg class="icon" aria-hidden="true"><use href="#'+o.icone+'"/></svg></span>'
+      + '<span>'+esc(o.nome)+'</span>'
+      + (lojasCache ? '<span class="nicho-n">'+(total===1?'1 loja':total+' lojas')+'</span>' : '')
+      + '</button>';
+  }).join("");
+  rail.querySelectorAll("[data-nicho]").forEach(function(b){
+    b.addEventListener("click", function(){
+      nichoAtivo = b.getAttribute("data-nicho");
+      renderNichos();
+      renderLojas();
+      aplicarBusca();
+    });
+  });
+}
 function estadoVazioLojas(){
   return '<div class="empty"><div class="empty-ic"><svg class="icon" aria-hidden="true"><use href="#i-store"/></svg></div>'
     + '<h3>Nenhuma loja na rede ainda</h3>'
@@ -1603,20 +1759,69 @@ function estadoErro(msg, retryId){
     + '<h3>Não foi possível carregar</h3><p>'+esc(msg)+'</p>'
     + '<button type="button" id="'+retryId+'">Tentar de novo</button></div>';
 }
+/* Textos adaptativos compartilhados (card, página da loja e item).
+   Só aparecem quando o campo existe — loja/item antigo não muda. */
+function entregaTexto(o){
+  if (!o) return "";
+  var partes = [];
+  if (o.fazEntrega===true){
+    var taxa = (o.taxaEntrega!=null && isFinite(Number(o.taxaEntrega))) ? Number(o.taxaEntrega) : null;
+    partes.push("Entrega" + (taxa==null ? "" : taxa<=0 ? " grátis" : " · taxa de "+brl(taxa)));
+  } else if (o.fazEntrega===false) partes.push("Sem entrega");
+  if (o.retirada===true) partes.push("Retirada no local");
+  return partes.join(" · ");
+}
+function garantiaTexto(o){
+  if (!o) return "";
+  var partes = [];
+  if (num(o.garantiaDias,0)>0) partes.push(num(o.garantiaDias,0).toLocaleString("pt-BR")+" dias");
+  if (num(o.garantiaKm,0)>0) partes.push(num(o.garantiaKm,0).toLocaleString("pt-BR")+" km");
+  return partes.length ? "Garantia de "+partes.join(" · ") : "";
+}
+function tempoTexto(o){
+  if (!o) return "";
+  if (num(o.tempoPreparoMin,0)>0) return "Preparo em ~"+num(o.tempoPreparoMin,0).toLocaleString("pt-BR")+" min";
+  if (o.tempoEstimado!=null && String(o.tempoEstimado).trim()!==""){
+    return "Tempo estimado: " + (isFinite(Number(o.tempoEstimado)) && String(o.tempoEstimado).trim().match(/^[\d.,]+$/)
+      ? num(o.tempoEstimado,0).toLocaleString("pt-BR")+" min" : String(o.tempoEstimado).trim());
+  }
+  return "";
+}
+function atendimentoTexto(o){
+  if (!o) return "";
+  var partes = [];
+  if (o.atendimento!=null && String(o.atendimento).trim()!=="") partes.push(String(o.atendimento).trim());
+  if (o.sobOrcamento===true) partes.push("Sob orçamento");
+  return partes.join(" · ");
+}
 function lojaCardHtml(loja){
   var r = loja.regras || {};
+  var nicho = nichoDaLoja(loja);
   var foto = fotoSrc(loja.fotoCapaUrl)
     ? '<img src="'+esc(fotoSrc(loja.fotoCapaUrl))+'" alt="" loading="lazy" onerror="this.remove()" />'
-    : '<svg class="icon" aria-hidden="true"><use href="#i-store"/></svg>';
+    : '<svg class="icon" aria-hidden="true"><use href="#'+iconeDoNicho(nicho)+'"/></svg>';
+  var extras = [];
+  var profs = listaNomes(loja.profissionaisLoja);
+  if (profs.length) extras.push("Profissionais: <strong>"+esc(profs.slice(0,3).join(", "))
+    + (profs.length>3 ? " e mais "+(profs.length-3) : "")+"</strong>");
+  var entrega = entregaTexto(loja);
+  if (entrega) extras.push(esc(entrega));
+  var tempo = tempoTexto(loja);
+  if (tempo) extras.push(esc(tempo));
+  var garantia = garantiaTexto(loja);
+  if (garantia) extras.push(esc(garantia));
+  var atend = atendimentoTexto(loja);
+  if (atend) extras.push(esc(atend));
   return '<button type="button" class="loja-card" data-loja="'+esc(loja.id)+'">'
     + '<span class="loja-foto">'+foto+'</span>'
     + '<span class="loja-body" style="display:block">'
     + '<h3>'+esc(loja.nome||"Loja parceira")+'</h3>'
     + '<span class="loja-meta">'
-    + (loja.categoria ? '<span class="tag">'+esc(loja.categoria)+'</span>' : '')
+    + '<span class="tag">'+esc(nicho)+'</span>'
     + '<span class="tag '+(loja.aberto?'on':'off')+'">'+(loja.aberto?'Aberta agora':'Fechada no momento')+'</span>'
     + '</span>'
     + (loja.descricao ? '<p>'+esc(loja.descricao)+'</p>' : '')
+    + (extras.length ? '<span class="loja-extra">'+extras.join(" · ")+'</span>' : '')
     + '<span class="loja-pct" style="display:block">Devolve até '+pct(r.percentualPadrao)+' em pontos'
     + (num(r.limitePorCompraPct,0)>0 ? ' · aceita até '+pct(r.limitePorCompraPct)+' do valor em saldo' : '')
     + '</span></span></button>';
@@ -1628,6 +1833,11 @@ function ligarCardsLoja(area){
 }
 function renderLojas(){
   var area = $("lojasArea");
+  var titulo = $("lojasTitulo"), sub = $("lojasSub");
+  if (titulo) titulo.textContent = nichoAtivo==="Todas" ? "Lojas parceiras" : nichoAtivo;
+  if (sub) sub.textContent = nichoAtivo==="Todas"
+    ? "As lojas que entrarem na rede aparecem aqui."
+    : "Lojas parceiras de "+nichoAtivo.toLowerCase()+" na rede.";
   if (lojasErro){
     area.innerHTML = estadoErro(lojasErro, "lojasRetry");
     $("lojasRetry").addEventListener("click", carregarLojas);
@@ -1638,7 +1848,18 @@ function renderLojas(){
     return;
   }
   if (!lojasCache.length){ area.innerHTML = estadoVazioLojas(); return; }
-  area.innerHTML = '<div class="lojas-grid">'+lojasCache.map(lojaCardHtml).join("")+'</div>';
+  var filtradas = lojasCache.filter(function(l){ return lojaNoNicho(l, nichoAtivo); });
+  if (!filtradas.length){
+    area.innerHTML = '<div class="empty"><div class="empty-ic"><svg class="icon" aria-hidden="true"><use href="#'+iconeDoNicho(nichoAtivo)+'"/></svg></div>'
+      + '<h3>Nenhuma loja de '+esc(nichoAtivo.toLowerCase())+' ainda</h3>'
+      + '<p>Quando uma loja parceira desse nicho entrar na rede, ela aparece aqui. Enquanto isso, veja todas as lojas da rede.</p>'
+      + '<button type="button" id="nichoReset">Ver todas as lojas</button></div>';
+    $("nichoReset").addEventListener("click", function(){
+      nichoAtivo = "Todas"; renderNichos(); renderLojas(); aplicarBusca();
+    });
+    return;
+  }
+  area.innerHTML = '<div class="lojas-grid">'+filtradas.map(lojaCardHtml).join("")+'</div>';
   ligarCardsLoja(area);
 }
 async function carregarLojas(){
@@ -1654,6 +1875,7 @@ async function carregarLojas(){
     lojasCache = null;
     lojasErro = msgErro(e);
   }
+  renderNichos();
   renderLojas();
   aplicarBusca();
 }
@@ -1661,13 +1883,14 @@ async function carregarLojas(){
 /* ---------- Busca na vitrine ---------- */
 var searchInput = $("searchInput");
 function aplicarBusca(){
-  var q = searchInput.value.trim().toLowerCase();
-  $("searchbar").classList.toggle("has-q", q.length>0);
+  var q = semAcento(searchInput.value);
+  $("searchbar").classList.toggle("has-q", searchInput.value.trim().length>0);
   var buscando = q.length>=2;
   $("homeDefault").hidden = buscando;
   $("homeSearch").hidden = !buscando;
   if (!buscando) return;
-  $("searchTitle").textContent = 'Resultados para "'+searchInput.value.trim()+'"';
+  $("searchTitle").textContent = 'Resultados para "'+searchInput.value.trim()+'"'
+    + (nichoAtivo!=="Todas" ? ' em '+nichoAtivo : '');
   var area = $("searchArea");
   if (lojasErro){
     area.innerHTML = estadoErro(lojasErro, "searchRetry");
@@ -1679,15 +1902,16 @@ function aplicarBusca(){
     return;
   }
   var achadas = lojasCache.filter(function(l){
-    return String(l.nome||"").toLowerCase().indexOf(q)>=0
-        || String(l.categoria||"").toLowerCase().indexOf(q)>=0
-        || String(l.descricao||"").toLowerCase().indexOf(q)>=0;
+    if (!lojaNoNicho(l, nichoAtivo)) return false;
+    var texto = semAcento([l.nome, nichoDaLoja(l), l.categoria, l.nicho, l.descricao,
+      listaNomes(l.profissionaisLoja).join(" ")].filter(Boolean).join(" "));
+    return texto.indexOf(q)>=0;
   });
   if (!achadas.length){
     area.innerHTML = '<div class="empty"><div class="empty-ic"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg></div>'
       + '<h3>Nenhuma loja encontrada</h3><p>'
       + (lojasCache.length
-          ? 'Nenhuma loja parceira combina com essa busca. Tente pelo nome da loja ou pela categoria.'
+          ? 'Nenhuma loja parceira combina com essa busca'+(nichoAtivo!=="Todas" ? ' em '+esc(nichoAtivo) : '')+'. Tente pelo nome da loja ou pelo nicho.'
           : 'Ainda não há lojas cadastradas na rede, então a busca não tem o que mostrar por enquanto.')
       + '</p><button type="button" id="searchReset">Limpar busca</button></div>';
     $("searchReset").addEventListener("click", limparBusca);
@@ -1701,40 +1925,279 @@ function limparBusca(){ searchInput.value=""; aplicarBusca(); searchInput.focus(
 $("searchClear").addEventListener("click", limparBusca);
 
 /* ---------- Página da loja + catálogo ---------- */
-function itemHtml(item, regras){
-  var preco = num(item.preco,0);
-  var promo = (item.precoPromo!=null && num(item.precoPromo,0)>0 && num(item.precoPromo,0)<preco)
-    ? num(item.precoPromo,0) : null;
-  var efetivo = promo!=null ? promo : preco;
-  var percentual = item.percentualPontos!=null ? num(item.percentualPontos,0) : num(regras.percentualPadrao,0);
-  var devolve = efetivo * percentual / 100;
+/* ---------- Item adaptativo por nicho ----------
+   Campos opcionais do item (Portal grava; item antigo sem eles renderiza
+   igual ao de antes): tipoItem, variacoes[], adicionais[], duracaoMin,
+   profissionais[], garantiaDias/Km, tempoEstimado, unidade, estoque,
+   codigoBarras, porte, exigeReceita, tempoPreparoMin, atendimento,
+   sobOrcamento, apresentacao. Variação: {id,nome,tamanho,cor,preco,
+   precoPromo,percentualPontos,estoque}. Adicional: {nome,preco}. */
+function variacoesDoItem(item){
+  return (item && Array.isArray(item.variacoes) ? item.variacoes : [])
+    .filter(function(v){ return v && typeof v==="object"; });
+}
+function adicionaisDoItem(item){
+  return (item && Array.isArray(item.adicionais) ? item.adicionais : [])
+    .filter(function(a){ return a && typeof a==="object" && String(a.nome||"").trim()!==""; });
+}
+function estoqueDe(o){
+  return (o && o.estoque!=null && isFinite(Number(o.estoque))) ? Number(o.estoque) : null;
+}
+function rotuloVariacao(v, idx){
+  var nome = String(v.nome||"").trim();
+  var detalhe = [v.tamanho, v.cor].map(function(x){ return String(x==null?"":x).trim(); })
+    .filter(function(x){ return x && x!==nome; }).join(" · ");
+  if (nome) return { titulo:nome, detalhe:detalhe };
+  if (detalhe) return { titulo:detalhe, detalhe:"" };
+  return { titulo:"Opção "+(idx+1), detalhe:"" };
+}
+function fmtDuracao(min){
+  var m = Math.round(num(min,0));
+  if (m<60) return m+" min";
+  var h = Math.floor(m/60), r = m%60;
+  return h+"h"+(r ? String(r).padStart(2,"0") : "");
+}
+function calcularItem(item, regras, varIdx, adsSel){
+  regras = regras || {};
+  var vars = variacoesDoItem(item);
+  var v = (varIdx!=null && varIdx>=0 && vars[varIdx]) ? vars[varIdx] : null;
+  var preco = (v && v.preco!=null) ? num(v.preco,0) : num(item.preco,0);
+  var promoRaw = null;
+  if (v && v.precoPromo!=null) promoRaw = num(v.precoPromo,0);
+  else if ((!v || v.preco==null) && item.precoPromo!=null) promoRaw = num(item.precoPromo,0);
+  var promo = (promoRaw!=null && promoRaw>0 && promoRaw<preco) ? promoRaw : null;
+  var efetivoBase = promo!=null ? promo : preco;
+  var percentual = (v && v.percentualPontos!=null) ? num(v.percentualPontos,0)
+    : item.percentualPontos!=null ? num(item.percentualPontos,0)
+    : num(regras.percentualPadrao,0);
+  var ads = adicionaisDoItem(item);
+  var adsTotal = 0;
+  (adsSel||[]).forEach(function(i){ if (ads[i]) adsTotal += num(ads[i].preco,0); });
+  var total = efetivoBase + adsTotal;
+  var estoque = (v && estoqueDe(v)!=null) ? estoqueDe(v) : estoqueDe(item);
+  return {
+    variacao:v, preco:preco, promo:promo, efetivoBase:efetivoBase,
+    adicionaisTotal:adsTotal, total:total,
+    precoDe:(promo!=null ? preco+adsTotal : null),
+    percentual:percentual, devolve:total*percentual/100,
+    estoque:estoque, esgotado:(estoque!=null && estoque<=0),
+    sobOrcamento:(item.sobOrcamento===true && total<=0)
+  };
+}
+function usandoSaldoHtml(calc, regras){
+  regras = regras || {};
   var saldo = cliente ? cliente.saldoPontos : 0;
   var limitePct = num(regras.limitePorCompraPct,0);
   var saldoMinimo = num(regras.saldoMinimo,0);
-  var usando;
-  if (saldo<=0){
-    usando = 'Você ainda não tem saldo. Comprando este item, ganha <strong>'+brl(devolve)+'</strong> para a próxima loja.';
-  } else if (saldo < saldoMinimo){
-    usando = 'Seu saldo é <strong>'+brl(saldo)+'</strong>; esta loja aceita usar a partir de <strong>'+brl(saldoMinimo)+'</strong>.';
-  } else {
-    var desconto = Math.min(saldo, limitePct>0 ? efetivo*limitePct/100 : saldo);
-    usando = 'Usando seu saldo: você pagaria <strong>'+brl(Math.max(0,efetivo-desconto))+'</strong>'
-      + ' (desconto de '+brl(desconto)+(limitePct>0 ? ', até '+pct(limitePct)+' do valor' : '')+').';
+  if (calc.sobOrcamento){
+    return saldo>0
+      ? 'Seu saldo é <strong>'+brl(saldo)+'</strong> — dá para usar no valor fechado do orçamento'
+        + (limitePct>0 ? ', até '+pct(limitePct)+' do valor' : '') + '.'
+      : 'Fechado o orçamento, você ganha <strong>'+pct(calc.percentual)+'</strong> do valor em pontos para a próxima loja.';
   }
-  var tipoLbl = item.tipo==="servico" ? "Serviço" : item.tipo==="combo" ? "Combo" : "Produto";
+  if (saldo<=0){
+    return 'Você ainda não tem saldo. Comprando este item, ganha <strong>'+brl(calc.devolve)+'</strong> para a próxima loja.';
+  }
+  if (saldo < saldoMinimo){
+    return 'Seu saldo é <strong>'+brl(saldo)+'</strong>; esta loja aceita usar a partir de <strong>'+brl(saldoMinimo)+'</strong>.';
+  }
+  var desconto = Math.min(saldo, limitePct>0 ? calc.total*limitePct/100 : saldo);
+  return 'Usando seu saldo: você pagaria <strong>'+brl(Math.max(0,calc.total-desconto))+'</strong>'
+    + ' (desconto de '+brl(desconto)+(limitePct>0 ? ', até '+pct(limitePct)+' do valor' : '')+').';
+}
+function devolveTexto(calc){
+  return calc.sobOrcamento
+    ? 'Devolve '+pct(calc.percentual)+' em pontos sobre o valor fechado'
+    : 'Devolve '+pct(calc.percentual)+' = '+brl(calc.devolve)+' em pontos';
+}
+function itemHtml(item, regras, loja, idx){
+  regras = regras || {};
+  var nicho = loja ? nichoDaLoja(loja) : "Outro";
+  var vars = variacoesDoItem(item);
+  var ads = adicionaisDoItem(item);
+  var varInicial = -1;
+  if (vars.length){
+    varInicial = 0;
+    for (var i=0;i<vars.length;i++){
+      var e = estoqueDe(vars[i]);
+      if (e==null || e>0){ varInicial = i; break; }
+    }
+  }
+  var calc = calcularItem(item, regras, varInicial, []);
+
+  var tipoRaw = String(item.tipoItem || item.tipo || "").trim();
+  var tipoNorm = semAcento(tipoRaw);
+  var tipoLbl = tipoNorm==="servico" ? "Serviço"
+    : tipoNorm==="combo" ? "Combo"
+    : tipoNorm==="produto" || !tipoRaw ? "Produto"
+    : tipoRaw.charAt(0).toUpperCase()+tipoRaw.slice(1);
+
+  var meta = [];
+  if (num(item.duracaoMin,0)>0) meta.push('<span><strong>Duração:</strong> '+fmtDuracao(item.duracaoMin)+'</span>');
+  var tempo = tempoTexto(item);
+  if (tempo) meta.push('<span>'+esc(tempo)+'</span>');
+  var garantia = garantiaTexto(item);
+  if (garantia) meta.push('<span><strong>'+esc(garantia)+'</strong></span>');
+  if (item.atendimento!=null && String(item.atendimento).trim()!=="")
+    meta.push('<span><strong>Atendimento:</strong> '+esc(String(item.atendimento).trim())+'</span>');
+  var entrega = entregaTexto(item);
+  if (entrega) meta.push('<span>'+esc(entrega)+'</span>');
+  if (item.apresentacao!=null && String(item.apresentacao).trim()!=="")
+    meta.push('<span><strong>Apresentação:</strong> '+esc(String(item.apresentacao).trim())+'</span>');
+  if (item.porte!=null && String(item.porte).trim()!=="")
+    meta.push('<span><strong>Porte:</strong> '+esc(String(item.porte).trim())+'</span>');
+  if (item.unidade!=null && String(item.unidade).trim()!=="")
+    meta.push('<span><strong>Unidade:</strong> '+esc(String(item.unidade).trim())+'</span>');
+  if (!vars.length && estoqueDe(item)!=null)
+    meta.push(estoqueDe(item)>0
+      ? '<span><strong>Estoque:</strong> '+estoqueDe(item).toLocaleString("pt-BR")+'</span>'
+      : '<span>Sem estoque no momento</span>');
+  if (item.codigoBarras!=null && String(item.codigoBarras).trim()!=="")
+    meta.push('<span>Cód. de barras: '+esc(String(item.codigoBarras).trim())+'</span>');
+
+  var profs = listaNomes(item.profissionais);
+  var profsHtml = profs.length
+    ? '<div class="var-group"><span class="var-lbl">Profissional</span><div class="prof-chips" style="margin-top:0">'
+      + profs.map(function(n){
+          return '<button type="button" class="prof-chip" data-prof aria-pressed="false">'
+            + '<svg class="icon-sm" aria-hidden="true"><use href="#i-user"/></svg>'+esc(n)+'</button>';
+        }).join("") + '</div></div>'
+    : '';
+
+  var varsHtml = "";
+  if (vars.length){
+    var temTamanho = vars.some(function(v){ return String(v.tamanho||"").trim()!==""; });
+    var temCor = vars.some(function(v){ return String(v.cor||"").trim()!==""; });
+    var rotuloGrupo = nicho==="Alimentação" ? "Tamanho"
+      : nicho==="Moda" ? "Tamanho e cor"
+      : temTamanho && temCor ? "Tamanho e cor"
+      : temTamanho ? "Tamanho" : temCor ? "Cor" : "Opções";
+    varsHtml = '<div class="var-group"><span class="var-lbl">'+rotuloGrupo+'</span><div class="var-opts" role="group" aria-label="'+rotuloGrupo+'">'
+      + vars.map(function(v, vi){
+          var r = rotuloVariacao(v, vi);
+          var ev = estoqueDe(v);
+          var esgotada = ev!=null && ev<=0;
+          var cv = calcularItem(item, regras, vi, []);
+          var sub = esgotada ? "Esgotado"
+            : [r.detalhe, brl(cv.efetivoBase)].filter(Boolean).join(" · ");
+          return '<button type="button" class="var-btn'+(vi===varInicial?' sel':'')+'" data-var="'+vi+'"'
+            + ' aria-pressed="'+(vi===varInicial)+'"'+(esgotada?' disabled aria-disabled="true"':'')+'>'
+            + esc(r.titulo) + (sub ? '<small>'+esc(sub)+'</small>' : '') + '</button>';
+        }).join("")
+      + '</div><p class="inclui-adicionais js-var-estoque"'
+      + (calc.estoque==null ? ' hidden' : '') + '>'
+      + (calc.estoque==null ? '' : calc.esgotado ? 'Opção esgotada'
+          : 'Estoque desta opção: '+calc.estoque.toLocaleString("pt-BR"))
+      + '</p></div>';
+  }
+
+  var adsHtml = ads.length
+    ? '<div class="var-group"><span class="var-lbl">Adicionais</span><div class="adicionais">'
+      + ads.map(function(a, ai){
+          return '<label class="adicional"><input type="checkbox" data-ad="'+ai+'"'
+            + (calc.esgotado ? ' disabled' : '') + '><span>'+esc(a.nome)+'</span>'
+            + '<span class="ad-preco">+ '+brl(num(a.preco,0))+'</span></label>';
+        }).join("") + '</div></div>'
+    : '';
+
+  var receitaHtml = item.exigeReceita===true
+    ? '<div class="receita-warn"><svg class="icon-sm" aria-hidden="true"><use href="#i-alert"/></svg>'
+      + '<span><strong>Exige receita médica.</strong> Apresente a receita na loja para comprar este item.</span></div>'
+    : '';
+
   var foto = fotoSrc(item.fotoUrl)
     ? '<img src="'+esc(fotoSrc(item.fotoUrl))+'" alt="" loading="lazy" onerror="this.remove()" />'
     : '<svg class="icon" aria-hidden="true"><use href="#i-gift"/></svg>';
-  return '<article class="item-card"><div class="item-foto">'+foto+'</div><div class="item-body">'
+
+  return '<article class="item-card'+(calc.esgotado?' esgotado':'')+'" data-item-idx="'+(idx||0)+'" data-var-sel="'+varInicial+'">'
+    + '<div class="item-foto">'+foto+'</div><div class="item-body">'
     + '<h3>'+esc(item.nome||"Item")+'</h3>'
-    + '<div class="loja-meta"><span class="tag">'+tipoLbl+'</span>'
-    + (item.promocao || promo!=null ? '<span class="tag promo">Promoção</span>' : '') + '</div>'
+    + '<div class="loja-meta"><span class="tag">'+esc(tipoLbl)+'</span>'
+    + (item.promocao || calc.promo!=null ? '<span class="tag promo">Promoção</span>' : '')
+    + (item.sobOrcamento===true ? '<span class="tag">Sob orçamento</span>' : '')
+    + '<span class="tag esgotado js-tag-esgotado"'+(calc.esgotado?'':' hidden')+'>Esgotado</span>'
+    + '</div>'
     + (item.descricao ? '<p class="desc">'+esc(item.descricao)+'</p>' : '')
-    + '<div class="preco-row"><span class="preco">'+brl(efetivo)+'</span>'
-    + (promo!=null ? '<span class="preco-de">'+brl(preco)+'</span>' : '') + '</div>'
-    + '<div class="devolve">Devolve '+pct(percentual)+' = '+brl(devolve)+' em pontos</div>'
-    + '<p class="usando-saldo">'+usando+'</p>'
+    + (meta.length ? '<div class="item-meta">'+meta.join("")+'</div>' : '')
+    + profsHtml + varsHtml + adsHtml + receitaHtml
+    + '<div class="preco-row"><span class="preco"><span class="js-preco">'
+    + (calc.sobOrcamento ? 'Sob orçamento' : brl(calc.total)) + '</span>'
+    + (!calc.sobOrcamento && item.unidade!=null && String(item.unidade).trim()!==""
+        ? '<span class="unidade"> / '+esc(String(item.unidade).trim())+'</span>' : '')
+    + '</span>'
+    + '<span class="preco-de js-preco-de"'+(calc.precoDe==null?' hidden':'')+'>'
+    + (calc.precoDe==null ? '' : brl(calc.precoDe)) + '</span></div>'
+    + '<p class="inclui-adicionais js-inclui" hidden></p>'
+    + '<div class="devolve js-devolve">'+devolveTexto(calc)+'</div>'
+    + '<p class="usando-saldo js-usando">'+usandoSaldoHtml(calc, regras)+'</p>'
     + '</div></article>';
+}
+function atualizarItemCard(card){
+  if (!card || !catalogoAtual) return;
+  var item = catalogoAtual.itens[Number(card.getAttribute("data-item-idx"))];
+  if (!item) return;
+  var varSel = parseInt(card.getAttribute("data-var-sel"), 10);
+  var adsSel = [];
+  card.querySelectorAll("[data-ad]:checked").forEach(function(inp){
+    adsSel.push(Number(inp.getAttribute("data-ad")));
+  });
+  var calc = calcularItem(item, catalogoAtual.regras, isNaN(varSel)?-1:varSel, adsSel);
+  var precoEl = card.querySelector(".js-preco");
+  if (precoEl) precoEl.textContent = calc.sobOrcamento ? "Sob orçamento" : brl(calc.total);
+  var deEl = card.querySelector(".js-preco-de");
+  if (deEl){
+    deEl.hidden = calc.precoDe==null;
+    deEl.textContent = calc.precoDe==null ? "" : brl(calc.precoDe);
+  }
+  var incluiEl = card.querySelector(".js-inclui");
+  if (incluiEl){
+    incluiEl.hidden = calc.adicionaisTotal<=0;
+    incluiEl.textContent = calc.adicionaisTotal>0
+      ? "Inclui adicionais: + "+brl(calc.adicionaisTotal) : "";
+  }
+  var devolveEl = card.querySelector(".js-devolve");
+  if (devolveEl) devolveEl.textContent = devolveTexto(calc);
+  var usandoEl = card.querySelector(".js-usando");
+  if (usandoEl) usandoEl.innerHTML = usandoSaldoHtml(calc, catalogoAtual.regras);
+  card.classList.toggle("esgotado", calc.esgotado);
+  var tagEl = card.querySelector(".js-tag-esgotado");
+  if (tagEl) tagEl.hidden = !calc.esgotado;
+  var estoqueEl = card.querySelector(".js-var-estoque");
+  if (estoqueEl){
+    estoqueEl.hidden = calc.estoque==null;
+    estoqueEl.textContent = calc.estoque==null ? ""
+      : calc.esgotado ? "Opção esgotada"
+      : "Estoque desta opção: "+calc.estoque.toLocaleString("pt-BR");
+  }
+  card.querySelectorAll("[data-var]").forEach(function(b){
+    var sel = Number(b.getAttribute("data-var"))===varSel;
+    b.classList.toggle("sel", sel);
+    b.setAttribute("aria-pressed", sel ? "true" : "false");
+  });
+  card.querySelectorAll("[data-ad]").forEach(function(inp){ inp.disabled = calc.esgotado; });
+}
+function ligarItens(area){
+  area.querySelectorAll(".item-card").forEach(function(card){
+    card.querySelectorAll("[data-var]").forEach(function(b){
+      b.addEventListener("click", function(){
+        if (b.disabled) return;
+        card.setAttribute("data-var-sel", b.getAttribute("data-var"));
+        atualizarItemCard(card);
+      });
+    });
+    card.querySelectorAll("[data-ad]").forEach(function(inp){
+      inp.addEventListener("change", function(){ atualizarItemCard(card); });
+    });
+    card.querySelectorAll("[data-prof]").forEach(function(b){
+      b.addEventListener("click", function(){
+        var jaSel = b.classList.contains("sel");
+        card.querySelectorAll("[data-prof]").forEach(function(o){
+          o.classList.remove("sel"); o.setAttribute("aria-pressed","false");
+        });
+        if (!jaSel){ b.classList.add("sel"); b.setAttribute("aria-pressed","true"); }
+      });
+    });
+  });
 }
 async function abrirLoja(lojaId){
   lojaAbertaId = lojaId;
@@ -1763,12 +2226,13 @@ async function abrirLoja(lojaId){
       });
     } catch(e){ erroCatalogo = msgErro(e); }
 
+    var nicho = nichoDaLoja(loja);
     var foto = fotoSrc(loja.fotoCapaUrl)
       ? '<img src="'+esc(fotoSrc(loja.fotoCapaUrl))+'" alt="" onerror="this.remove()" />'
-      : '<svg class="icon" aria-hidden="true"><use href="#i-store"/></svg>';
+      : '<svg class="icon" aria-hidden="true"><use href="#'+iconeDoNicho(nicho)+'"/></svg>';
     var whats = soDigitos(loja.whatsapp||loja.telefone||"");
     var info = "";
-    if (loja.categoria) info += '<span><strong>Categoria:</strong> '+esc(loja.categoria)+'</span>';
+    info += '<span><strong>Nicho:</strong> '+esc(nicho)+'</span>';
     if (loja.endereco) info += '<span><strong>Endereço:</strong> '+esc(loja.endereco)+'</span>';
     if (loja.horario) info += '<span><strong>Horário:</strong> '+esc(loja.horario)+'</span>';
     if (loja.telefone) info += '<span><strong>Telefone:</strong> '+esc(loja.telefone)+'</span>';
@@ -1776,28 +2240,71 @@ async function abrirLoja(lojaId){
       + (num(regras.limitePorCompraPct,0)>0 ? ' e aceita usar até '+pct(regras.limitePorCompraPct)+' do valor da compra em saldo' : '')
       + (num(regras.saldoMinimo,0)>0 ? ', a partir de '+brl(regras.saldoMinimo)+' de saldo' : '') + '.</span>';
 
+    /* Bloco do nicho: só o que a loja informou (profissionais, entrega/
+       retirada/taxa, tempo, garantia, atendimento/sob orçamento). */
+    var profsLoja = listaNomes(loja.profissionaisLoja);
+    var linhasNicho = [];
+    var entregaLoja = entregaTexto(loja);
+    if (entregaLoja) linhasNicho.push('<span><strong>Entrega e retirada:</strong> '+esc(entregaLoja)+'</span>');
+    var tempoLoja = tempoTexto(loja);
+    if (tempoLoja) linhasNicho.push('<span><strong>'+esc(tempoLoja)+'</strong></span>');
+    var garantiaLoja = garantiaTexto(loja);
+    if (garantiaLoja) linhasNicho.push('<span><strong>'+esc(garantiaLoja)+'</strong> nos serviços</span>');
+    var atendLoja = atendimentoTexto(loja);
+    if (atendLoja) linhasNicho.push('<span><strong>Atendimento:</strong> '+esc(atendLoja)+'</span>');
+    var tituloNicho = {
+      "Beleza e barbearia":"Profissionais e atendimento",
+      "Alimentação":"Entrega, retirada e preparo",
+      "Oficina mecânica":"Garantia e atendimento",
+      "Serviços":"Atendimento",
+      "Moda":"Entrega e retirada",
+      "Pet shop":"Atendimento e entrega",
+      "Farmácia":"Entrega e retirada",
+      "Mercado":"Entrega e retirada"
+    }[nicho] || "Informações da loja";
+    var nichoInfoHtml = (profsLoja.length || linhasNicho.length)
+      ? '<div class="nicho-info"><h2><svg class="icon" aria-hidden="true"><use href="#'+iconeDoNicho(nicho)+'"/></svg>'
+        + esc(tituloNicho)+'</h2>'
+        + (profsLoja.length
+            ? '<div class="prof-chips">'+profsLoja.map(function(n){
+                return '<span class="prof-chip"><svg class="icon-sm" aria-hidden="true"><use href="#i-user"/></svg>'+esc(n)+'</span>';
+              }).join("")+'</div>'
+            : '')
+        + (linhasNicho.length ? '<div class="loja-info">'+linhasNicho.join("")+'</div>' : '')
+        + '</div>'
+      : '';
+
+    catalogoAtual = { itens:itens, regras:regras, loja:loja };
     var catalogoHtml;
     if (erroCatalogo) catalogoHtml = estadoErro(erroCatalogo, "catalogoRetry");
     else if (!itens.length)
-      catalogoHtml = '<div class="empty"><div class="empty-ic"><svg class="icon" aria-hidden="true"><use href="#i-gift"/></svg></div>'
+      catalogoHtml = '<div class="empty"><div class="empty-ic"><svg class="icon" aria-hidden="true"><use href="#'+iconeDoNicho(nicho)+'"/></svg></div>'
         + '<h3>Catálogo em preparação</h3><p>Esta loja ainda não publicou produtos ou serviços. Volte em breve para ver o que ela oferece e quanto devolve em pontos.</p></div>';
-    else catalogoHtml = '<div class="itens-grid">'+itens.map(function(i){ return itemHtml(i,regras); }).join("")+'</div>';
+    else catalogoHtml = '<div class="itens-grid">'+itens.map(function(i, idx){ return itemHtml(i,regras,loja,idx); }).join("")+'</div>';
+
+    var subCatalogo = {
+      "Alimentação":"Escolha o tamanho e os adicionais — preço, % que devolve e quanto você pagaria usando seu saldo de ",
+      "Beleza e barbearia":"Escolha o serviço e o profissional — preço, % que devolve e quanto você pagaria usando seu saldo de ",
+      "Moda":"Escolha tamanho e cor — preço, % que devolve e quanto você pagaria usando seu saldo de "
+    }[nicho] || "Preço, % que devolve e quanto você pagaria usando seu saldo de ";
 
     area.innerHTML =
       '<div class="loja-hero"><div class="loja-hero-foto">'+foto+'</div><div class="loja-hero-body">'
       + '<h1>'+esc(loja.nome||"Loja parceira")+'</h1>'
       + '<div class="loja-meta">'
-      + (loja.categoria ? '<span class="tag">'+esc(loja.categoria)+'</span>' : '')
+      + '<span class="tag">'+esc(nicho)+'</span>'
       + '<span class="tag '+(loja.aberto?'on':'off')+'">'+(loja.aberto?'Aberta agora':'Fechada no momento')+'</span></div>'
       + (loja.descricao ? '<p style="color:var(--muted);line-height:1.55;margin-top:10px">'+esc(loja.descricao)+'</p>' : '')
       + '<div class="loja-info">'+info+'</div>'
+      + nichoInfoHtml
       + (whats.length>=10
           ? '<a class="whats-btn" target="_blank" rel="noopener" href="https://wa.me/'+(whats.length<=11?"55":"")+whats+'">Falar com a loja no WhatsApp</a>'
           : '')
       + '</div></div>'
-      + '<div class="sec"><div class="sec-head"><div><h2>Catálogo</h2>'
-      + '<p>Preço, % que devolve e quanto você pagaria usando seu saldo de '+brl(cliente?cliente.saldoPontos:0)+'.</p></div></div>'
+      + '<div class="sec"><div class="sec-head"><div><h2>'+esc(tituloCatalogo(nicho))+'</h2>'
+      + '<p>'+subCatalogo+brl(cliente?cliente.saldoPontos:0)+'.</p></div></div>'
       + catalogoHtml + '</div>';
+    ligarItens(area);
     var retry = $("catalogoRetry");
     if (retry) retry.addEventListener("click", function(){ abrirLoja(lojaId); });
   } catch(e){
@@ -1883,13 +2390,13 @@ function renderConhecidas(){
   area.innerHTML = conhecidasCache.map(function(l){
     return '<button type="button" class="conhecida-row" data-loja="'+esc(l.id)+'">'
       + '<span><strong>'+esc(l.nome||"Loja parceira")+'</strong>'
-      + (l.categoria ? '<span>'+esc(l.categoria)+'</span>' : '') + '</span>'
+      + '<span>'+esc(nichoDaLoja(l))+'</span></span>'
       + '<svg class="icon" aria-hidden="true"><use href="#i-store"/></svg></button>';
   }).join("");
   ligarCardsLoja(area);
   $("wLojas").innerHTML = conhecidasCache.map(function(l){
     return '<div class="w-mov"><span>'+esc(l.nome||"Loja parceira")+'</span>'
-      + (l.categoria ? '<strong>'+esc(l.categoria)+'</strong>' : '') + '</div>';
+      + '<strong>'+esc(nichoDaLoja(l))+'</strong></div>';
   }).join("");
 }
 async function carregarExtratoEConhecidas(){
@@ -2040,6 +2547,7 @@ document.addEventListener("keydown", function(e){
 window.addEventListener("offline", function(){
   toast("Você ficou sem internet. Algumas informações podem não carregar.");
 });
+renderNichos();
 iniciarFirebase().catch(function(e){
   sdkErro = true;
   console.warn("Firebase não carregou:", e && e.message ? e.message : e);
