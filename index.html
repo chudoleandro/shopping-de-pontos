@@ -1254,9 +1254,66 @@ function validarDadosPessoais(p){
   return { nome:nome, telefone:mascaraTelefone(telefone), telefoneDigits:telDig, cpf:cpf };
 }
 
-/* ---------- Navegação ---------- */
+/* ---------- Navegação + botão/gesto voltar do celular ----------
+   Cada tela interna vira um passo no histórico do navegador
+   (History API): abas, página da loja e carteira aberta.
+   O voltar do aparelho desfaz um passo por vez — fecha a
+   carteira, volta da loja para a lista (com busca/filtro e
+   rolagem preservados), volta entre abas — e só sai do app
+   quando não há mais passo interno. Funciona no Chrome
+   Android, no gesto de voltar e no PWA instalado. */
 var VIEWS = ["inicio","painel","rede","loja"];
-function mostrar(view){
+var histPronto = false;       // histórico interno ativo (logado)
+var histIdx = 0;              // posição atual na pilha interna
+var rotaInicial = lerRotaHash(); // deep link (#loja/<id>, #pontos…)
+var scrollSaveTimer = null;
+try { if ("scrollRestoration" in history) history.scrollRestoration = "manual"; } catch(e){}
+
+function lerRotaHash(){
+  var h = String(location.hash || "").replace(/^#\/?/, "");
+  if (h.indexOf("loja/") === 0){
+    var id = "";
+    try { id = decodeURIComponent(h.slice(5)); } catch(e){ id = h.slice(5); }
+    if (id) return { view:"loja", lojaId:id };
+  }
+  if (h === "pontos") return { view:"painel" };
+  if (h === "pontos/carteira") return { view:"painel", carteira:true };
+  if (h === "rede") return { view:"rede" };
+  return { view:"inicio" };
+}
+function hashDaRota(estado){
+  if (estado.view === "loja" && estado.lojaId) return "#loja/" + encodeURIComponent(estado.lojaId);
+  if (estado.view === "painel") return estado.carteira ? "#pontos/carteira" : "#pontos";
+  if (estado.view === "rede") return "#rede";
+  return "#inicio";
+}
+function estadoHistoricoAtual(){
+  var st = null;
+  try { st = history.state; } catch(e){}
+  return (st && st.spShopping) ? st : null;
+}
+function gravarEstado(estado, substituir){
+  estado.spShopping = true;
+  estado.idx = histIdx;
+  try {
+    if (substituir) history.replaceState(estado, "", hashDaRota(estado));
+    else history.pushState(estado, "", hashDaRota(estado));
+  } catch(e){ /* file:// ou navegador antigo: navegação segue sem histórico */ }
+}
+function salvarRolagemAtual(){
+  var st = estadoHistoricoAtual();
+  if (!st || st.carteira) return;
+  st.scrollY = window.scrollY || 0;
+  gravarEstado(st, true);
+}
+window.addEventListener("scroll", function(){
+  if (!histPronto) return;
+  clearTimeout(scrollSaveTimer);
+  scrollSaveTimer = setTimeout(salvarRolagemAtual, 250);
+}, { passive:true });
+
+/* Só desenha a tela (sem mexer no histórico). */
+function mostrarTela(view, scrollY){
   paginaAtualShopping = view;
   VIEWS.forEach(function(v){ $("view-"+v).classList.toggle("active", v===view); });
   if (presencaUid) gravarPresencaShopping(true);
@@ -1264,18 +1321,107 @@ function mostrar(view){
     if (b.closest(".bottomnav") || b.closest(".topnav"))
       b.classList.toggle("active", b.getAttribute("data-nav")===view);
   });
-  window.scrollTo({top:0, behavior:"instant"});
+  window.scrollTo({top: (typeof scrollY === "number" ? scrollY : 0), behavior:"instant"});
+}
+/* Navega registrando o passo no histórico (sem duplicar o passo atual). */
+function mostrar(view, opcoes){
+  opcoes = opcoes || {};
+  if (!histPronto){ mostrarTela(view); return; }
+  var atual = estadoHistoricoAtual();
+  if (atual && atual.view === view && !atual.carteira && view !== "loja"){
+    mostrarTela(view); // já está aqui: só volta ao topo, sem empilhar
+    return;
+  }
+  salvarRolagemAtual();
+  histIdx += 1;
+  gravarEstado({ view:view, scrollY:0 }, false);
+  mostrarTela(view);
+  if (opcoes.focoBusca){
+    setTimeout(function(){
+      var inp = $("searchInput");
+      inp.focus({preventScroll:false});
+      inp.scrollIntoView({behavior:"smooth", block:"center"});
+    }, 60);
+  }
+}
+/* Aplica um estado vindo do histórico (voltar/avançar do aparelho). */
+function aplicarEstadoHistorico(estado){
+  if (!estado || !document.body.classList.contains("authed")) return;
+  histIdx = typeof estado.idx === "number" ? estado.idx : histIdx;
+  if (estado.view === "loja" && estado.lojaId){
+    fecharCarteira();
+    abrirLoja(estado.lojaId, { semHistorico:true, scrollY: estado.scrollY || 0 });
+    return;
+  }
+  if (estado.view === "painel" && estado.carteira){
+    mostrarTela("painel", estado.scrollY || 0);
+    abrirCarteira({ semHistorico:true });
+    return;
+  }
+  fecharCarteira();
+  mostrarTela(VIEWS.indexOf(estado.view) >= 0 ? estado.view : "inicio", estado.scrollY || 0);
+}
+window.addEventListener("popstate", function(e){
+  var estado = (e.state && e.state.spShopping) ? e.state : null;
+  if (!document.body.classList.contains("authed")){
+    /* Deslogado, voltar nunca revela tela interna nem reentra logado. */
+    histPronto = false;
+    try { history.replaceState({ spAuth:true }, "", "#entrar"); } catch(err){}
+    mostrarAuth("main");
+    return;
+  }
+  if (!estado){
+    /* Passo anterior ao histórico interno: fica na tela inicial. */
+    histIdx = 0;
+    gravarEstado({ view:"inicio", scrollY:0 }, true);
+    fecharCarteira();
+    mostrarTela("inicio");
+    return;
+  }
+  aplicarEstadoHistorico(estado);
+});
+/* Ao entrar: histórico começa limpo; deep link vira base + passo,
+   para o voltar da loja cair na lista, não para fora do app. */
+function iniciarHistoricoShopping(){
+  if (histPronto) return;
+  histPronto = true;
+  histIdx = 0;
+  gravarEstado({ view:"inicio", scrollY:0 }, true);
+  mostrarTela("inicio");
+  var rota = rotaInicial || { view:"inicio" };
+  rotaInicial = { view:"inicio" };
+  if (rota.view === "loja" && rota.lojaId){
+    abrirLoja(rota.lojaId);
+  } else if (rota.view === "painel" && rota.carteira){
+    mostrar("painel");
+    abrirCarteira();
+  } else if (rota.view !== "inicio"){
+    mostrar(rota.view);
+  }
+}
+function limparHistoricoShopping(){
+  histPronto = false;
+  histIdx = 0;
+  rotaInicial = { view:"inicio" };
+  try { history.replaceState({ spAuth:true }, "", "#entrar"); } catch(e){}
+}
+/* Botões internos de voltar: usam o histórico quando há passo
+   anterior, para não empilhar nem criar loop. */
+function voltarParaLojas(){
+  var st = estadoHistoricoAtual();
+  if (histPronto && st && st.view === "loja" && histIdx > 0){ history.back(); return; }
+  mostrar("inicio");
 }
 document.querySelectorAll("[data-nav]").forEach(function(b){
   b.addEventListener("click", function(){
     var nav = b.getAttribute("data-nav");
     if (nav==="buscar"){
-      mostrar("inicio");
-      setTimeout(function(){
+      var atual = estadoHistoricoAtual();
+      if (atual && atual.view === "inicio" && !atual.carteira){
         var inp = $("searchInput");
         inp.focus({preventScroll:false});
         inp.scrollIntoView({behavior:"smooth", block:"center"});
-      }, 60);
+      } else mostrar("inicio", { focoBusca:true });
     } else mostrar(nav);
   });
 });
@@ -1283,10 +1429,11 @@ $("portalLink").addEventListener("click", function(e){
   e.preventDefault();
   toast("Portal do Parceiro: endereço separado para os lojistas da rede.");
 });
-$("lojaVoltar").addEventListener("click", function(){ mostrar("inicio"); });
+$("lojaVoltar").addEventListener("click", voltarParaLojas);
 
 /* ---------- Telas de autenticação ---------- */
 function mostrarAuth(qual){ // "main" | "forgot" | "complete"
+  limparHistoricoShopping();
   document.body.classList.remove("authed");
   $("authMain").hidden = qual!=="main";
   $("authForgot").hidden = qual!=="forgot";
@@ -1455,7 +1602,7 @@ function entrarNoShopping(mensagem){
   aplicarCliente();
   document.body.classList.add("authed");
   esconderSplash();
-  mostrar("inicio");
+  iniciarHistoricoShopping();
   carregarLojas();
   carregarExtratoEConhecidas();
   if (mensagem) toast(mensagem);
@@ -2268,9 +2415,21 @@ function ligarItens(area){
     });
   });
 }
-async function abrirLoja(lojaId){
+async function abrirLoja(lojaId, opcoes){
+  opcoes = opcoes || {};
+  var atualHist = estadoHistoricoAtual();
+  var mesmaLoja = atualHist && atualHist.view === "loja" && atualHist.lojaId === lojaId && !atualHist.carteira;
   lojaAbertaId = lojaId;
-  mostrar("loja");
+  if (histPronto && !opcoes.semHistorico && !mesmaLoja){
+    salvarRolagemAtual();
+    histIdx += 1;
+    gravarEstado({ view:"loja", lojaId:lojaId, scrollY:0 }, false);
+  }
+  mostrarTela("loja", opcoes.scrollY || 0);
+  if (catalogoAtual && catalogoAtual.loja && catalogoAtual.loja.id === lojaId
+      && $("lojaArea").querySelector(".loja-hero")){
+    return; // voltar/avançar para a mesma loja: mantém a página já montada
+  }
   var area = $("lojaArea");
   area.innerHTML = '<div class="loading-box"><div class="spinner" aria-hidden="true"></div><span>Carregando a loja…</span></div>';
   try {
@@ -2278,7 +2437,7 @@ async function abrirLoja(lojaId){
     var lSnap = await F.getDoc(F.doc(FB.db,"lojas",lojaId));
     if (!lSnap.exists() || !lojaVisivel(lSnap.data())){
       area.innerHTML = estadoErro("Esta loja não está disponível na rede no momento.", "lojaRetry");
-      $("lojaRetry").addEventListener("click", function(){ mostrar("inicio"); });
+      $("lojaRetry").addEventListener("click", voltarParaLojas);
       return;
     }
     var loja = Object.assign({id:lSnap.id}, lSnap.data());
@@ -2374,12 +2533,13 @@ async function abrirLoja(lojaId){
       + '<p>'+subCatalogo+brl(cliente?cliente.saldoPontos:0)+'.</p></div></div>'
       + catalogoHtml + '</div>';
     ligarItens(area);
+    if (opcoes.scrollY) window.scrollTo({top:opcoes.scrollY, behavior:"instant"});
     var retry = $("catalogoRetry");
     if (retry) retry.addEventListener("click", function(){ abrirLoja(lojaId); });
   } catch(e){
     if (e && e.code==="permission-denied"){
       area.innerHTML = estadoErro("Esta loja não está disponível na rede no momento.", "lojaRetry");
-      $("lojaRetry").addEventListener("click", function(){ mostrar("inicio"); });
+      $("lojaRetry").addEventListener("click", voltarParaLojas);
       return;
     }
     area.innerHTML = estadoErro(msgErro(e), "lojaRetry");
@@ -2565,8 +2725,15 @@ function virarCarteira(virar){
   $("walletFlip").setAttribute("aria-pressed", flipped ? "true" : "false");
   $("walletFlipTxt").textContent = flipped ? "Voltar para o QR" : "Virar cartão";
 }
-function abrirCarteira(){
+function abrirCarteira(opcoes){
+  opcoes = opcoes || {};
   if (!cliente) return;
+  if (walletOverlay.classList.contains("open")) return;
+  if (histPronto && !opcoes.semHistorico){
+    salvarRolagemAtual();
+    histIdx += 1;
+    gravarEstado({ view:"painel", carteira:true, scrollY: window.scrollY || 0 }, false);
+  }
   atualizarCarteira();
   renderQr($("walletQr"));
   virarCarteira(false);
@@ -2584,9 +2751,19 @@ function fecharCarteira(){
   if (walletUltimoFoco && walletUltimoFoco.focus) walletUltimoFoco.focus();
   walletUltimoFoco = null;
 }
-function irParaSecaoPainel(id){
+function fecharCarteiraUsuario(){
+  var st = estadoHistoricoAtual();
+  if (histPronto && st && st.carteira && histIdx > 0){ history.back(); return; }
   fecharCarteira();
-  mostrar("painel");
+}
+function irParaSecaoPainel(id){
+  /* Troca o passo da carteira pelo painel: voltar cai na tela
+     anterior ao cartão, sem reabrir a carteira em loop. */
+  fecharCarteira();
+  if (histPronto){
+    gravarEstado({ view:"painel", scrollY:0 }, true);
+    mostrarTela("painel");
+  } else mostrar("painel");
   setTimeout(function(){
     var el = $(id);
     if (el) el.scrollIntoView({behavior:"smooth", block:"start"});
@@ -2596,14 +2773,14 @@ $("memberCard").addEventListener("click", abrirCarteira);
 $("memberCard").addEventListener("keydown", function(e){
   if (e.key==="Enter" || e.key===" " || e.key==="Spacebar"){ e.preventDefault(); abrirCarteira(); }
 });
-$("walletClose").addEventListener("click", fecharCarteira);
+$("walletClose").addEventListener("click", fecharCarteiraUsuario);
 $("walletFlip").addEventListener("click", function(){ virarCarteira(); });
 $("walletExtrato").addEventListener("click", function(){ irParaSecaoPainel("extratoCard"); });
 $("walletLojas").addEventListener("click", function(){ irParaSecaoPainel("conhecidasCard"); });
-walletOverlay.addEventListener("click", function(e){ if (e.target===walletOverlay) fecharCarteira(); });
+walletOverlay.addEventListener("click", function(e){ if (e.target===walletOverlay) fecharCarteiraUsuario(); });
 document.addEventListener("keydown", function(e){
   if (!walletOverlay.classList.contains("open")) return;
-  if (e.key==="Escape"){ fecharCarteira(); return; }
+  if (e.key==="Escape"){ fecharCarteiraUsuario(); return; }
   if (e.key!=="Tab") return;
   var focaveis = walletOverlay.querySelectorAll("button");
   if (!focaveis.length) return;
