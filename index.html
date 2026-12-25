@@ -1,0 +1,2059 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<title>Shopping de Pontos</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#07854c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Pontos">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#f3f6f2; --surface:#ffffff; --surface-2:#eef3ec; --ink:#12211a; --muted:#5d6f64;
+    --line:#e1e9df; --brand:#07854c; --brand-deep:#06392a; --brand-soft:#e2f4e8;
+    --lime:#a8e063; --amber:#f5a400; --amber-soft:#fff3da; --red:#d92d20;
+    --shadow:0 10px 30px rgba(10,45,30,.10); --shadow-sm:0 3px 12px rgba(10,45,30,.08);
+    --bottombar:74px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0c1410; --surface:#152019; --surface-2:#1b2a20; --ink:#edf5ee; --muted:#9db3a4;
+      --line:#24352a; --brand:#2fbf71; --brand-deep:#0a2e21; --brand-soft:#173526;
+      --amber-soft:#3a2c10; --shadow:0 10px 30px rgba(0,0,0,.45); --shadow-sm:0 3px 12px rgba(0,0,0,.4);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{transition:none!important;animation:none!important} }
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:calc(var(--bottombar) + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  }
+  @media (min-width:860px){ body{padding-bottom:0} }
+  button{font:inherit;cursor:pointer;border:0;background:none;color:inherit;min-height:2.25rem}
+  input{font:inherit}
+  a{color:inherit}
+  .wrap{max-width:1140px;margin:0 auto;padding:0 16px}
+  @media (min-width:860px){ .wrap{padding:0 28px} }
+  .icon{width:20px;height:20px;flex:none}
+  .icon-sm{width:15px;height:15px;flex:none}
+  h1,h2,h3{margin:0;letter-spacing:-.02em}
+  p{margin:0}
+  .muted{color:var(--muted)}
+  .view{display:none}
+  .view.active{display:block;animation:fade .28s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  /* ---------- Topo ---------- */
+  .topbar{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+  .topbar-in{display:flex;align-items:center;gap:14px;padding-top:12px;padding-bottom:12px}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.05rem;letter-spacing:-.03em;white-space:nowrap}
+  .logo-mark{width:38px;height:38px;border-radius:12px;background:linear-gradient(140deg,#0aa35c,#06392a);display:grid;place-items:center;color:#d9f99d;box-shadow:var(--shadow-sm)}
+  .logo small{display:block;font-size:.66rem;font-weight:700;color:var(--brand);letter-spacing:.08em;text-transform:uppercase}
+  .topnav{display:none;margin-left:auto;gap:4px}
+  .topnav button{padding:9px 15px;border-radius:999px;font-weight:700;font-size:.92rem;color:var(--muted)}
+  .topnav button.active{background:var(--brand-soft);color:var(--brand)}
+  .saldo-pill{margin-left:auto;display:flex;align-items:center;gap:8px;background:var(--brand-deep);color:#eafff2;padding:8px 14px 8px 9px;border-radius:999px;font-weight:800;font-size:.92rem;box-shadow:var(--shadow-sm)}
+  .saldo-pill .coin{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffd97a,#f5a400);color:#6b4400;display:grid;place-items:center;font-size:.8rem;font-weight:800}
+  .saldo-pill small{display:block;font-size:.62rem;font-weight:700;opacity:.75;letter-spacing:.05em;text-transform:uppercase;line-height:1;text-align:left}
+  @media (min-width:860px){ .topnav{display:flex} .saldo-pill{margin-left:14px} }
+  @media (max-width:560px){
+    .logo span.logo-txt{display:none}
+    .topbar-in{gap:8px}
+    .logo-mark{width:34px;height:34px}
+    .saldo-pill{padding:7px 11px 7px 7px;font-size:.85rem;white-space:nowrap;gap:6px}
+    .saldo-pill .coin{width:23px;height:23px}
+  }
+
+  /* ---------- Início ---------- */
+  .hero{padding:22px 0 6px}
+  .hero h1{font-size:clamp(1.55rem,4.5vw,2.5rem);font-weight:800;line-height:1.12;max-width:640px}
+  .hero h1 em{font-style:normal;color:var(--brand)}
+  .hero p.lead{margin-top:8px;color:var(--muted);font-size:1rem;max-width:560px;line-height:1.5}
+  .searchbar{margin-top:18px;display:flex;align-items:center;gap:10px;background:var(--surface);border:1.5px solid var(--line);border-radius:16px;padding:0 8px 0 16px;box-shadow:var(--shadow-sm);transition:border-color .15s}
+  .searchbar:focus-within{border-color:var(--brand)}
+  .searchbar .icon{color:var(--muted)}
+  .searchbar input{flex:1;border:0;outline:0;background:none;color:var(--ink);font-size:1rem;padding:15px 0;min-width:0}
+  .searchbar .clear{display:none;width:38px;height:38px;border-radius:12px;background:var(--surface-2);font-weight:800;color:var(--muted)}
+  .searchbar.has-q .clear{display:block}
+
+  .saldo-card{margin-top:18px;border-radius:24px;padding:20px;color:#f2fff6;background:
+      radial-gradient(420px 200px at 110% -40%,rgba(168,224,99,.5),transparent 60%),
+      linear-gradient(135deg,#0a8a52,#06392a 70%);box-shadow:var(--shadow);position:relative;overflow:hidden}
+  .saldo-card::after{content:"";position:absolute;right:-46px;bottom:-70px;width:190px;height:190px;border-radius:50%;border:26px solid rgba(255,255,255,.08)}
+  .saldo-card .lbl{font-size:.78rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;opacity:.85;display:flex;align-items:center;gap:7px}
+  .saldo-card .valor{font-size:2.3rem;font-weight:800;letter-spacing:-.03em;margin-top:4px}
+  .saldo-card .valor small{font-size:1rem;font-weight:700;opacity:.85}
+  .saldo-card p{opacity:.92;font-size:.92rem;max-width:420px;line-height:1.45}
+  .saldo-card .btn{margin-top:14px;background:#fff;color:#06392a;font-weight:800;padding:11px 18px;border-radius:999px;position:relative;z-index:1}
+  .saldo-card .coin-big{position:absolute;right:22px;top:20px;width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe29a,#f5a400);color:#6b4400;display:grid;place-items:center;font-weight:800;font-size:1.35rem;box-shadow:0 8px 20px rgba(0,0,0,.25);z-index:1}
+  @media (min-width:860px){ .hero-grid{display:grid;grid-template-columns:1.25fr .9fr;gap:26px;align-items:end} .saldo-card{margin-top:0} }
+
+  .sec{padding:26px 0 4px}
+  .sec-head{display:flex;align-items:end;justify-content:space-between;gap:14px;flex-wrap:wrap}
+  .sec-head h2{font-size:1.35rem;font-weight:800}
+  .sec-head p{color:var(--muted);font-size:.92rem;margin-top:3px}
+
+  .empty{background:var(--surface);border:1.5px dashed var(--line);border-radius:24px;padding:42px 24px;text-align:center;margin-top:16px}
+  .empty .empty-ic{width:72px;height:72px;border-radius:24px;background:var(--brand-soft);color:var(--brand);display:grid;place-items:center;margin:0 auto 16px}
+  .empty .empty-ic .icon{width:34px;height:34px}
+  .empty h3{font-size:1.2rem;font-weight:800}
+  .empty p{color:var(--muted);margin:8px auto 0;line-height:1.6;max-width:520px}
+  .empty button{margin-top:16px;background:var(--brand);color:#fff;font-weight:800;padding:11px 20px;border-radius:999px}
+
+  .steps{display:grid;gap:12px;margin-top:16px}
+  @media (min-width:860px){ .steps{grid-template-columns:repeat(3,1fr)} }
+  .step{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:18px}
+  .step .n{width:36px;height:36px;border-radius:12px;background:var(--brand-soft);color:var(--brand);display:grid;place-items:center;font-weight:800}
+  .step h3{font-size:1rem;font-weight:800;margin-top:11px}
+  .step p{color:var(--muted);font-size:.9rem;line-height:1.5;margin-top:5px}
+
+  footer{margin-top:44px;border-top:1px solid var(--line);padding:26px 0 34px;color:var(--muted);font-size:.88rem}
+  footer .f-in{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;justify-content:space-between}
+  footer a{font-weight:700;color:var(--muted);text-decoration:none;padding:8px 2px;display:inline-block}
+  footer a:hover{color:var(--brand)}
+
+  /* ---------- Meus pontos ---------- */
+  .panel-grid{display:grid;gap:18px;margin-top:18px}
+  @media (min-width:960px){ .panel-grid{grid-template-columns:1.05fr .95fr;align-items:start} }
+  .member-card{border-radius:26px;padding:24px;color:#f2fff6;position:relative;overflow:hidden;box-shadow:var(--shadow);cursor:pointer;
+    transition:transform .18s ease,box-shadow .18s ease;-webkit-tap-highlight-color:transparent;
+    background:radial-gradient(460px 240px at 115% -30%,rgba(168,224,99,.55),transparent 60%),linear-gradient(140deg,#0a8a52,#052e20 72%)}
+  .member-card:hover{transform:translateY(-3px);box-shadow:0 18px 40px rgba(6,57,42,.28)}
+  .member-card:active{transform:scale(.99)}
+  .member-card:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
+  .member-card::after{content:"";position:absolute;left:-70px;bottom:-110px;width:230px;height:230px;border-radius:50%;border:30px solid rgba(255,255,255,.07)}
+  .member-card .mc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;position:relative;z-index:1}
+  .member-card .mc-brand{font-weight:800;letter-spacing:-.02em;display:flex;gap:9px;align-items:center}
+  .member-card .mc-brand .logo-mark{width:34px;height:34px;background:rgba(255,255,255,.16);color:#d9f99d}
+  .qr-box{background:#fff;border-radius:16px;padding:9px;width:104px;height:104px;flex:none}
+  .qr-box svg{width:100%;height:100%}
+  .member-card .mc-saldo{margin-top:20px;position:relative;z-index:1}
+  .member-card .mc-saldo small{font-size:.74rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;opacity:.85}
+  .member-card .mc-saldo .v{font-size:2.5rem;font-weight:800;letter-spacing:-.03em}
+  .member-card .mc-saldo p{opacity:.92;font-size:.9rem}
+  .member-card .mc-id{margin-top:20px;display:flex;flex-wrap:wrap;gap:8px 30px;position:relative;z-index:1}
+  .member-card .mc-id small{display:block;font-size:.68rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;opacity:.8}
+  .member-card .mc-id strong{font-size:.98rem;letter-spacing:.02em}
+  .mc-hint{margin-top:20px;position:relative;z-index:1;display:inline-flex;align-items:center;gap:8px;
+    background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.28);color:#f2fff6;
+    font-weight:800;font-size:.86rem;padding:9px 14px;border-radius:999px}
+  .mc-hint .icon-sm{width:16px;height:16px}
+  .stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+  .stat{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:15px}
+  .stat small{color:var(--muted);font-weight:700;font-size:.74rem;letter-spacing:.04em;text-transform:uppercase;display:block;line-height:1.35}
+  .stat strong{font-size:1.18rem;display:block;margin-top:5px;letter-spacing:-.02em}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:var(--shadow-sm)}
+  .card h2{font-size:1.15rem;font-weight:800}
+  .card .sub{color:var(--muted);font-size:.9rem;margin-top:4px;line-height:1.5}
+  .panel-empty{color:var(--muted);font-size:.92rem;line-height:1.55;padding:14px 0 4px}
+  #extratoCard,#conhecidasCard{scroll-margin-top:96px}
+  .rules{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .rule{background:var(--brand-soft);color:var(--brand);font-weight:800;font-size:.85rem;padding:9px 14px;border-radius:999px;display:inline-flex;gap:7px;align-items:center}
+  .acc-rows{display:grid;gap:9px;margin-top:13px}
+  .acc-row{display:flex;justify-content:space-between;gap:16px;font-size:.93rem}
+  .acc-row span{color:var(--muted);font-weight:600}
+  .acc-row strong{text-align:right;word-break:break-all}
+  .logout-btn{display:inline-flex;align-items:center;gap:8px;background:var(--surface);border:1.5px solid var(--line);
+    color:var(--red);font-weight:800;padding:11px 18px;border-radius:999px;box-shadow:var(--shadow-sm)}
+  .logout-btn:hover{border-color:var(--red)}
+
+  /* ---------- A rede ---------- */
+  .rede-hero{margin-top:20px;border-radius:26px;padding:26px;color:#f2fff6;position:relative;overflow:hidden;box-shadow:var(--shadow);
+    background:radial-gradient(520px 260px at 110% -40%,rgba(168,224,99,.5),transparent 60%),linear-gradient(135deg,#0a8a52,#052e20 72%)}
+  .rede-hero h1{font-size:clamp(1.6rem,4.5vw,2.4rem);font-weight:800;line-height:1.14;max-width:620px}
+  .rede-hero p{margin-top:10px;opacity:.93;line-height:1.55;max-width:600px}
+  .base-diagram{display:grid;gap:14px;margin-top:18px;align-items:stretch}
+  @media (min-width:860px){ .base-diagram{grid-template-columns:1fr auto 1fr auto 1.15fr;align-items:center} }
+  .base-box{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:22px;text-align:center;box-shadow:var(--shadow-sm)}
+  .base-box .base-ic{width:60px;height:60px;border-radius:20px;background:var(--brand-soft);color:var(--brand);display:grid;place-items:center;margin:0 auto}
+  .base-box .base-ic .icon{width:29px;height:29px}
+  .base-box h3{font-size:1.05rem;font-weight:800;margin-top:13px}
+  .base-box p{color:var(--muted);font-size:.9rem;line-height:1.5;margin-top:5px}
+  .base-box.total{background:var(--brand-deep);color:#eafff2;border-color:transparent}
+  .base-box.total p{color:#bfe9d2}
+  .base-box.total .base-ic{background:rgba(255,255,255,.14);color:#a8e063}
+  .base-op{font-size:1.7rem;font-weight:800;color:var(--brand);text-align:center}
+  .faq{margin-top:16px;display:grid;gap:10px}
+  .faq details{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:4px 18px}
+  .faq summary{font-weight:800;padding:14px 0;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:2.25rem}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary .icon{color:var(--brand);transition:transform .2s}
+  .faq details[open] summary .icon{transform:rotate(180deg)}
+  .faq details p{color:var(--muted);line-height:1.6;padding:0 0 16px;font-size:.94rem}
+  .warn-card{display:flex;gap:14px;background:var(--amber-soft);border-radius:20px;padding:18px;margin-top:16px;align-items:flex-start}
+  .warn-card .icon{color:var(--amber);width:26px;height:26px;margin-top:2px}
+  .warn-card h3{font-size:1rem;font-weight:800}
+  .warn-card p{color:var(--muted);line-height:1.55;font-size:.93rem;margin-top:4px}
+  @media (prefers-color-scheme: dark){ .warn-card p{color:#d8c9a3} }
+
+  /* ---------- Bottom nav (celular) ---------- */
+  .bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:50;background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:blur(14px);
+    border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+  .bottomnav button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 4px 8px;font-size:.72rem;font-weight:700;color:var(--muted);min-height:58px}
+  .bottomnav button .icon{width:23px;height:23px}
+  .bottomnav button.active{color:var(--brand)}
+  @media (min-width:860px){ .bottomnav{display:none} }
+
+  .toast{position:fixed;left:50%;transform:translate(-50%,20px);bottom:calc(var(--bottombar) + 16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:var(--ink);color:var(--bg);font-weight:700;font-size:.92rem;padding:13px 20px;border-radius:999px;box-shadow:var(--shadow);
+    opacity:0;pointer-events:none;transition:all .25s;z-index:120;max-width:92vw;text-align:center}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  @media (min-width:860px){ .toast{bottom:26px} }
+
+  /* ---------- Login / Cadastro ---------- */
+  body:not(.authed){padding-bottom:0}
+  body:not(.authed) .topbar, body:not(.authed) main, body:not(.authed) .bottomnav{display:none}
+  body.authed #authScreen{display:none}
+  #authScreen{min-height:100dvh;display:grid;background:var(--bg)}
+  @media (min-width:960px){ #authScreen{grid-template-columns:1.05fr .95fr} }
+  .auth-brand{position:relative;overflow:hidden;color:#f2fff6;padding:26px 22px 22px;
+    background:radial-gradient(520px 300px at 110% -10%,rgba(168,224,99,.55),transparent 60%),linear-gradient(150deg,#0a8a52,#052e20 74%)}
+  .auth-brand::after{content:"";position:absolute;right:-80px;bottom:-120px;width:280px;height:280px;border-radius:50%;border:38px solid rgba(255,255,255,.07)}
+  .auth-brand .logo{position:relative;z-index:1}
+  .auth-brand .logo small{color:#a8e063}
+  .auth-brand .logo-mark{background:rgba(255,255,255,.16);color:#d9f99d}
+  .auth-brand h1{position:relative;z-index:1;font-size:clamp(1.7rem,5vw,2.9rem);font-weight:800;line-height:1.12;margin-top:22px;max-width:520px}
+  .auth-brand h1 em{font-style:normal;color:#a8e063}
+  .auth-brand .lead{position:relative;z-index:1;margin-top:10px;opacity:.93;line-height:1.55;max-width:500px}
+  .auth-perks{position:relative;z-index:1;display:grid;gap:10px;margin-top:20px;max-width:500px}
+  .auth-perk{display:flex;gap:11px;align-items:flex-start;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:12px 14px}
+  .auth-perk .icon{color:#a8e063;margin-top:1px}
+  .auth-perk strong{display:block;font-size:.95rem}
+  .auth-perk span{opacity:.88;font-size:.87rem;line-height:1.45}
+  @media (min-width:960px){ .auth-brand{padding:44px 48px;display:flex;flex-direction:column;justify-content:center} }
+  @media (max-width:959px){
+    .auth-perks{display:none}
+    .auth-brand h1{font-size:1.55rem;margin-top:16px}
+    .auth-brand .lead{font-size:.93rem}
+  }
+  .auth-side{display:flex;align-items:flex-start;justify-content:center;padding:22px 16px calc(30px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  @media (min-width:960px){ .auth-side{align-items:center;padding:40px 36px} }
+  .auth-card{width:100%;max-width:480px;background:var(--surface);border:1px solid var(--line);border-radius:26px;box-shadow:var(--shadow);padding:24px 22px}
+  @media (min-width:560px){ .auth-card{padding:30px 30px 26px} }
+  .auth-card h2{font-size:1.45rem;font-weight:800}
+  .auth-card .auth-sub{color:var(--muted);font-size:.93rem;line-height:1.5;margin-top:6px}
+  .auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;background:var(--surface-2);border-radius:999px;padding:5px;margin-top:20px}
+  .auth-tabs button{padding:11px 10px;border-radius:999px;font-weight:800;font-size:.95rem;color:var(--muted)}
+  .auth-tabs button.active{background:var(--brand);color:#fff;box-shadow:var(--shadow-sm)}
+  .auth-form{margin-top:20px;display:grid;gap:14px}
+  .auth-form[hidden]{display:none}
+  .field{display:grid;gap:6px}
+  .field label{font-weight:800;font-size:.88rem}
+  .field .hint{color:var(--muted);font-size:.8rem;font-weight:600}
+  .input-wrap{position:relative;display:flex;align-items:center}
+  .input-wrap>.icon{position:absolute;left:14px;color:var(--muted);pointer-events:none}
+  .input-wrap input{width:100%;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:15px;
+    padding:14px 46px 14px 44px;font-size:1rem;outline:0;transition:border-color .15s;min-width:0}
+  .input-wrap input:focus{border-color:var(--brand);background:var(--surface)}
+  .input-wrap input.invalid{border-color:var(--red)}
+  .input-wrap .eye{position:absolute;right:6px;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:var(--muted)}
+  .input-wrap .eye:hover{background:var(--surface-2);color:var(--brand)}
+  .field-error{display:none;color:var(--red);font-size:.83rem;font-weight:700;line-height:1.4}
+  .field-error.show{display:block}
+  .auth-cta{width:100%;background:var(--brand);color:#fff;font-weight:800;font-size:1.02rem;padding:15px;border-radius:16px;box-shadow:var(--shadow-sm);margin-top:2px}
+  .auth-cta:hover{filter:brightness(1.06)}
+  .auth-link{font-weight:800;color:var(--brand);padding:8px 6px;font-size:.93rem}
+  .auth-link:hover{text-decoration:underline}
+  .auth-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  .auth-alert{display:none;border-radius:15px;padding:13px 15px;font-size:.9rem;font-weight:700;line-height:1.5;margin-top:16px}
+  .auth-alert.show{display:block}
+  .auth-alert.ok{background:var(--brand-soft);color:var(--brand)}
+  .auth-alert.err{background:#fdecea;color:#b42318}
+  @media (prefers-color-scheme: dark){ .auth-alert.err{background:#3d1712;color:#fda29b} }
+  .auth-note{color:var(--muted);font-size:.82rem;line-height:1.55;margin-top:18px;text-align:center}
+  .code-box{background:var(--brand-soft);border:1.5px dashed var(--brand);border-radius:18px;padding:16px;text-align:center}
+  .code-box small{display:block;color:var(--muted);font-weight:700;font-size:.78rem;letter-spacing:.05em;text-transform:uppercase}
+  .code-box .code{font-size:2rem;font-weight:800;letter-spacing:.35em;color:var(--brand);margin:5px 0 3px;text-indent:.35em}
+  .code-box p{color:var(--muted);font-size:.86rem;line-height:1.5}
+  .back-btn{display:inline-flex;align-items:center;gap:7px;font-weight:800;color:var(--brand);padding:10px 6px}
+
+  /* ---------- Carteira digital ---------- */
+  .wallet-overlay{position:fixed;inset:0;z-index:110;display:none;overflow-y:auto;
+    background:rgba(3,20,13,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    padding:16px 14px calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .wallet-overlay.open{display:flex}
+  .wallet-shell{width:100%;max-width:520px;margin:auto;animation:walletIn .3s ease}
+  @keyframes walletIn{from{opacity:0;transform:translateY(26px) scale(.98)}to{opacity:1;transform:none}}
+  .wallet-head{display:flex;align-items:center;justify-content:space-between;gap:14px;color:#eafff2;padding:2px 2px 14px}
+  .wallet-head small{display:block;font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:.75}
+  .wallet-head strong{font-size:1.25rem;letter-spacing:-.02em}
+  .wallet-close{width:44px;height:44px;flex:none;border-radius:50%;background:rgba(255,255,255,.14);
+    border:1px solid rgba(255,255,255,.25);color:#fff;display:grid;place-items:center}
+  .wallet-close:hover{background:rgba(255,255,255,.24)}
+  .wallet-close:focus-visible,.wallet-btn:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+  .wallet-flip{perspective:1400px}
+  .wallet-inner{position:relative;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.4,.1,.2,1)}
+  .wallet-inner.flipped{transform:rotateY(180deg)}
+  .wallet-face{backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:30px;color:#f2fff6;
+    position:relative;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.5);
+    background:radial-gradient(520px 300px at 115% -10%,rgba(168,224,99,.55),transparent 60%),
+      linear-gradient(150deg,#0da35e 0%,#075c3d 46%,#04291c 100%)}
+  .wallet-face::before{content:"";position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(115deg,transparent 32%,rgba(255,255,255,.16) 46%,transparent 60%)}
+  .wallet-face::after{content:"";position:absolute;right:-90px;bottom:-130px;width:280px;height:280px;border-radius:50%;
+    border:36px solid rgba(255,255,255,.07);pointer-events:none}
+  .wallet-front{padding:24px 22px 22px}
+  .wallet-back{position:absolute;inset:0;transform:rotateY(180deg);overflow-y:auto;padding:24px 22px 22px}
+  .w-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;position:relative;z-index:1}
+  .w-brand{display:flex;gap:10px;align-items:center;font-weight:800;letter-spacing:-.02em;line-height:1.2}
+  .w-brand .logo-mark{width:40px;height:40px;background:rgba(255,255,255,.16);color:#d9f99d;border-radius:13px}
+  .w-brand small{display:block;font-weight:700;opacity:.85;font-size:.78rem}
+  .w-contactless{color:#d9f99d;opacity:.95}
+  .w-contactless .icon{width:30px;height:30px}
+  .w-chip-row{display:flex;align-items:center;gap:14px;margin-top:20px;position:relative;z-index:1}
+  .w-chip{width:46px;height:34px;border-radius:8px;flex:none;position:relative;
+    background:linear-gradient(145deg,#ffe9a8,#f5c04e 55%,#d99a26);box-shadow:inset 0 0 0 1.5px rgba(107,68,0,.35)}
+  .w-chip::before{content:"";position:absolute;left:0;right:0;top:50%;height:1.5px;background:rgba(107,68,0,.4)}
+  .w-chip::after{content:"";position:absolute;top:0;bottom:0;left:50%;width:1.5px;background:rgba(107,68,0,.4)}
+  .w-status{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.15);
+    border:1px solid rgba(255,255,255,.28);font-weight:800;font-size:.8rem;padding:7px 12px;border-radius:999px}
+  .w-status i{width:8px;height:8px;border-radius:50%;background:#a8e063;flex:none}
+  .w-saldo{margin-top:18px;position:relative;z-index:1;text-align:center}
+  .w-saldo small{display:block;font-size:.74rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:.85}
+  .w-saldo .v{font-size:2.7rem;font-weight:800;letter-spacing:-.03em;line-height:1.08}
+  .w-saldo p{opacity:.92;font-size:.9rem}
+  .w-qr{margin:18px auto 0;background:#fff;border-radius:22px;padding:14px;width:min(216px,62vw);aspect-ratio:1;
+    position:relative;z-index:1;box-shadow:0 14px 34px rgba(0,0,0,.3)}
+  .w-qr svg{width:100%;height:100%;display:block}
+  .w-qr-cap{text-align:center;margin-top:11px;font-weight:800;font-size:.92rem;position:relative;z-index:1}
+  .w-qr-cap span{display:block;font-weight:600;opacity:.88;font-size:.84rem;margin-top:2px}
+  .w-id{margin-top:20px;padding-top:16px;border-top:1px solid rgba(255,255,255,.22);
+    display:grid;grid-template-columns:1.3fr 1fr;gap:12px 18px;position:relative;z-index:1}
+  .w-id small{display:block;font-size:.66rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;opacity:.8}
+  .w-id strong{font-size:.98rem;letter-spacing:.02em;word-break:break-word}
+  .w-back-h{font-size:1.15rem;font-weight:800;position:relative;z-index:1}
+  .w-back-sub{opacity:.9;font-size:.88rem;line-height:1.5;margin-top:4px;position:relative;z-index:1}
+  .w-rows{margin-top:16px;display:grid;gap:10px;position:relative;z-index:1}
+  .w-row{display:flex;justify-content:space-between;gap:16px;font-size:.92rem;
+    background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.13);border-radius:14px;padding:11px 13px}
+  .w-row span{opacity:.85;font-weight:600}
+  .w-row strong{text-align:right;overflow-wrap:anywhere}
+  .w-sec{margin-top:20px;position:relative;z-index:1}
+  .w-sec h3{font-size:.98rem;font-weight:800}
+  .w-sec .w-empty{opacity:.9;font-size:.9rem;line-height:1.55;margin-top:7px}
+  .w-rules{margin:10px 0 0;padding-left:18px;display:grid;gap:7px;font-size:.9rem;line-height:1.5;opacity:.95}
+  .wallet-actions{margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .wallet-btn{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:800;font-size:.94rem;
+    padding:14px 12px;border-radius:16px;background:rgba(255,255,255,.12);color:#eafff2;
+    border:1px solid rgba(255,255,255,.22);min-height:52px;text-align:center}
+  .wallet-btn:hover{background:rgba(255,255,255,.2)}
+  .wallet-btn.primary{grid-column:1/-1;background:#fff;color:#06392a;border-color:#fff}
+  .wallet-btn.primary:hover{background:#eafff2}
+  .wallet-note{color:#cfe9d8;font-size:.88rem;line-height:1.55;text-align:center;margin-top:14px;padding:0 6px}
+  @media (min-width:700px){
+    .wallet-front,.wallet-back{padding:28px 30px 26px}
+    .w-saldo .v{font-size:3rem}
+  }
+
+  /* ---------- Firebase: splash, lojas, catálogo, extrato ---------- */
+  #splash{position:fixed;inset:0;z-index:200;background:var(--bg);display:grid;place-items:center;padding:24px}
+  #splash[hidden]{display:none}
+  .splash-in{text-align:center;display:grid;gap:14px;justify-items:center}
+  .splash-in .logo-mark{width:58px;height:58px;border-radius:18px;background:linear-gradient(140deg,#0aa35c,#06392a);color:#d9f99d}
+  .splash-in .logo-mark .icon{width:30px;height:30px}
+  .splash-in strong{font-size:1.15rem;letter-spacing:-.02em}
+  .splash-in span{color:var(--muted);font-size:.92rem}
+  .spinner{width:34px;height:34px;border-radius:50%;border:4px solid var(--brand-soft);border-top-color:var(--brand);animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .loading-box{display:flex;gap:14px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:22px;margin-top:16px;color:var(--muted);font-weight:700}
+  .loading-box .spinner{width:26px;height:26px;flex:none}
+  .auth-cta[disabled]{opacity:.65;cursor:wait}
+  .auth-alert button{font-weight:800;text-decoration:underline;color:inherit;padding:2px 4px}
+  .lojas-grid{display:grid;gap:14px;margin-top:16px}
+  @media (min-width:700px){ .lojas-grid{grid-template-columns:repeat(2,1fr)} }
+  @media (min-width:1020px){ .lojas-grid{grid-template-columns:repeat(3,1fr)} }
+  .loja-card{background:var(--surface);border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:var(--shadow-sm);text-align:left;padding:0;display:block;width:100%;transition:transform .15s ease}
+  .loja-card:hover{transform:translateY(-3px)}
+  .loja-foto{height:150px;background:linear-gradient(140deg,#0a8a52,#06392a);display:grid;place-items:center;color:#d9f99d;position:relative}
+  .loja-foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .loja-foto .icon{width:44px;height:44px}
+  .loja-body{padding:16px 18px 18px}
+  .loja-body h3{font-size:1.08rem;font-weight:800}
+  .loja-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .tag{background:var(--surface-2);color:var(--muted);font-weight:700;font-size:.78rem;padding:5px 10px;border-radius:999px}
+  .tag.on{background:var(--brand-soft);color:var(--brand)}
+  .tag.off{background:var(--amber-soft);color:#9a6a00}
+  .tag.promo{background:#fdecea;color:#b42318}
+  .loja-body p{color:var(--muted);font-size:.9rem;line-height:1.5;margin-top:9px}
+  .loja-pct{margin-top:12px;font-weight:800;color:var(--brand);font-size:.95rem}
+  .loja-hero{margin-top:18px;border-radius:26px;overflow:hidden;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow-sm)}
+  .loja-hero-foto{height:210px;background:linear-gradient(140deg,#0a8a52,#06392a);display:grid;place-items:center;color:#d9f99d;position:relative}
+  .loja-hero-foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .loja-hero-foto .icon{width:56px;height:56px}
+  .loja-hero-body{padding:22px}
+  .loja-hero-body h1{font-size:clamp(1.5rem,4vw,2.1rem);font-weight:800}
+  .loja-info{display:grid;gap:7px;margin-top:14px;color:var(--muted);font-size:.93rem;line-height:1.5}
+  .loja-info strong{color:var(--ink)}
+  .whats-btn{display:inline-flex;align-items:center;gap:8px;margin-top:16px;background:var(--brand);color:#fff;font-weight:800;padding:12px 20px;border-radius:999px;text-decoration:none}
+  .itens-grid{display:grid;gap:14px;margin-top:16px}
+  @media (min-width:700px){ .itens-grid{grid-template-columns:repeat(2,1fr)} }
+  @media (min-width:1020px){ .itens-grid{grid-template-columns:repeat(3,1fr)} }
+  .item-card{background:var(--surface);border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:var(--shadow-sm)}
+  .item-foto{height:140px;background:var(--brand-soft);display:grid;place-items:center;color:var(--brand);position:relative}
+  .item-foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .item-foto .icon{width:40px;height:40px}
+  .item-body{padding:16px 18px 18px}
+  .item-body h3{font-size:1.02rem;font-weight:800}
+  .item-body .desc{color:var(--muted);font-size:.88rem;line-height:1.5;margin-top:6px}
+  .preco-row{display:flex;align-items:baseline;gap:9px;margin-top:12px;flex-wrap:wrap}
+  .preco{font-size:1.3rem;font-weight:800;letter-spacing:-.02em}
+  .preco-de{color:var(--muted);text-decoration:line-through;font-weight:700;font-size:.92rem}
+  .devolve{margin-top:8px;background:var(--brand-soft);color:var(--brand);font-weight:800;font-size:.88rem;border-radius:12px;padding:9px 12px;line-height:1.45}
+  .usando-saldo{margin-top:8px;color:var(--muted);font-size:.88rem;line-height:1.5}
+  .usando-saldo strong{color:var(--ink)}
+  .mov-row{display:flex;justify-content:space-between;gap:14px;padding:13px 0;border-bottom:1px solid var(--line)}
+  .mov-row:last-child{border-bottom:0}
+  .mov-row .mov-t{font-weight:800;font-size:.94rem}
+  .mov-row .mov-s{color:var(--muted);font-size:.84rem;line-height:1.45;margin-top:2px}
+  .mov-val{text-align:right;flex:none}
+  .mov-val strong{display:block;font-size:.96rem}
+  .mov-val span{color:var(--muted);font-size:.8rem;font-weight:700}
+  .mov-plus{color:var(--brand)} .mov-minus{color:var(--amber)}
+  .conhecida-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);width:100%;text-align:left}
+  .conhecida-row:last-child{border-bottom:0}
+  .conhecida-row strong{font-size:.95rem}
+  .conhecida-row span{color:var(--muted);font-size:.84rem;display:block;margin-top:2px}
+  .qr-fallback{display:grid;place-items:center;height:100%;text-align:center;color:#06392a;padding:8px}
+  .qr-fallback strong{font-size:1.05rem;word-break:break-all;letter-spacing:.02em}
+  .qr-fallback span{font-size:.78rem;font-weight:700;color:#5d6f64}
+  .w-mov{display:flex;justify-content:space-between;gap:12px;font-size:.88rem;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.16)}
+  .w-mov:last-child{border-bottom:0}
+</style>
+</head>
+<body>
+<div id="splash" role="status" aria-live="polite">
+  <div class="splash-in">
+    <span class="logo-mark"><svg class="icon" aria-hidden="true"><use href="#i-coin"/></svg></span>
+    <strong>Shopping de Pontos</strong>
+    <div class="spinner" aria-hidden="true"></div>
+    <span>Carregando sua conta…</span>
+  </div>
+</div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-coin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m12 7.2 1.5 3.1 3.4.5-2.5 2.4.6 3.4-3-1.6-3 1.6.6-3.4-2.5-2.4 3.4-.5Z"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></symbol>
+    <symbol id="i-chev-d" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 9 7 7 7-7"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11 12 4l8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1Z"/></symbol>
+    <symbol id="i-wallet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v2"/><path d="M3 7v11a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2Z"/><circle cx="16.5" cy="14.5" r="1.2" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-net" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="5" r="2.6"/><circle cx="5" cy="19" r="2.6"/><circle cx="19" cy="19" r="2.6"/><path d="M12 7.6 5.8 16.6M12 7.6l6.2 9M7.6 19h8.8"/></symbol>
+    <symbol id="i-pct" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 5 6 19"/><circle cx="7.5" cy="7.5" r="2.8"/><circle cx="16.5" cy="16.5" r="2.8"/></symbol>
+    <symbol id="i-id" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="8.5" cy="11" r="2"/><path d="M5.8 17c.6-1.6 1.5-2.4 2.7-2.4S10.6 15.4 11.2 17M14.5 9.5h4M14.5 13h4"/></symbol>
+    <symbol id="i-gift" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="4"/><path d="M6 14v7h12v-7M12 10v11M12 10a3 3 0 1 1 3-3c0 2-3 3-3 3Zm0 0a3 3 0 1 0-3-3c0 2 3 3 3 3Z"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r="1.1" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.2-3.6 4-5.4 7.5-5.4s6.3 1.8 7.5 5.4"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.3" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4l16 16M9.9 6.2A9.6 9.6 0 0 1 12 6c6 0 9.5 6 9.5 6a17.6 17.6 0 0 1-3.3 3.7M6.6 8A16.8 16.8 0 0 0 2.5 12S6 18 12 18c1.2 0 2.3-.2 3.3-.6"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3M16 17l5-5-5-5M21 12H9"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4.5"/><path d="m11.2 11.8 8.3-8.3M17 6l3 3M14 9l2.5 2.5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></symbol>
+    <symbol id="i-flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4"/></symbol>
+    <symbol id="i-contactless" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6.5 8.5a5 5 0 0 1 0 7M10 6a8.5 8.5 0 0 1 0 12M13.5 3.5a12 12 0 0 1 0 17"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-store" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7 5.5 3h13L20 7M4 7h16v3a3 3 0 0 1-6 0 3 3 0 0 1-4 0 3 3 0 0 1-6 0Z"/><path d="M5.5 13.5V21h13v-7.5M9.5 21v-5h5v5"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8.5" r="3.5"/><path d="M3 20c.9-3.2 3.1-4.8 6-4.8s5.1 1.6 6 4.8M16 5.6a3.5 3.5 0 0 1 0 5.9M17.8 15.5c1.7.6 2.8 2 3.2 4.5"/></symbol>
+  </defs>
+</svg>
+
+<!-- ================= LOGIN / CADASTRO (primeira tela) ================= -->
+<section id="authScreen" aria-label="Entrar ou criar conta">
+  <div class="auth-brand">
+    <div class="logo">
+      <span class="logo-mark"><svg class="icon" aria-hidden="true"><use href="#i-coin"/></svg></span>
+      <span>Shopping de Pontos<small>Rede de pontos</small></span>
+    </div>
+    <h1>Compre numa loja, <em>ganhe desconto</em> em outra.</h1>
+    <p class="lead">Entre com sua conta para ver as lojas parceiras da rede, seu saldo de pontos e quanto cada compra devolve.</p>
+    <div class="auth-perks">
+      <div class="auth-perk"><svg class="icon" aria-hidden="true"><use href="#i-id"/></svg><span><strong>Um cadastro só, pelo CPF</strong><span>Você se cadastra uma vez e é reconhecido em todas as lojas da rede, sem duplicar.</span></span></div>
+      <div class="auth-perk"><svg class="icon" aria-hidden="true"><use href="#i-coin"/></svg><span><strong>Pontos que viram desconto</strong><span>Cada loja define a % que devolve. Seu saldo abate a próxima compra em outra loja.</span></span></div>
+      <div class="auth-perk"><svg class="icon" aria-hidden="true"><use href="#i-net"/></svg><span><strong>A base agrupada da rede</strong><span>Cliente de uma loja participante é cliente da rede inteira.</span></span></div>
+    </div>
+  </div>
+
+  <div class="auth-side">
+    <div class="auth-card">
+      <div id="authMain">
+        <h2 id="authTitle">Bem-vindo de volta</h2>
+        <p class="auth-sub" id="authSub">Entre para abrir o shopping e ver seu saldo de pontos.</p>
+
+        <div class="auth-tabs" role="tablist" aria-label="Entrar ou criar conta">
+          <button type="button" id="tabEntrar" class="active" role="tab" aria-selected="true">Entrar</button>
+          <button type="button" id="tabCriar" role="tab" aria-selected="false">Criar conta</button>
+        </div>
+
+        <div class="auth-alert" id="authAlert" role="status" aria-live="polite"></div>
+
+        <form class="auth-form" id="loginForm" novalidate>
+          <div class="field">
+            <label for="loginId">E-mail</label>
+            <div class="input-wrap">
+              <svg class="icon" aria-hidden="true"><use href="#i-user"/></svg>
+              <input id="loginId" type="email" placeholder="seu@email.com" autocomplete="username" autocapitalize="none" spellcheck="false" />
+            </div>
+            <span class="field-error" id="err-loginId"></span>
+          </div>
+          <div class="field">
+            <label for="loginSenha">Senha</label>
+            <div class="input-wrap">
+              <svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>
+              <input id="loginSenha" type="password" placeholder="Sua senha" autocomplete="current-password" />
+              <button type="button" class="eye" data-eye="loginSenha" aria-label="Mostrar ou ocultar a senha"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg></button>
+            </div>
+            <span class="field-error" id="err-loginSenha"></span>
+          </div>
+          <button type="submit" class="auth-cta" id="loginBtn">Entrar no shopping</button>
+          <div class="auth-row">
+            <button type="button" class="auth-link" id="forgotBtn">Esqueci minha senha</button>
+            <button type="button" class="auth-link" id="goCriar">Ainda não tenho conta</button>
+          </div>
+        </form>
+
+        <form class="auth-form" id="registerForm" novalidate hidden>
+          <div class="field">
+            <label for="regNome">Nome completo</label>
+            <div class="input-wrap">
+              <svg class="icon" aria-hidden="true"><use href="#i-user"/></svg>
+              <input id="regNome" type="text" placeholder="Seu nome completo" autocomplete="name" />
+            </div>
+            <span class="field-error" id="err-regNome"></span>
+          </div>
+          <div class="field">
+            <label for="regTelefone">Telefone (WhatsApp)</label>
+            <div class="input-wrap">
+              <svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg>
+              <input id="regTelefone" type="tel" placeholder="(00) 00000-0000" autocomplete="tel" inputmode="numeric" />
+            </div>
+            <span class="field-error" id="err-regTelefone"></span>
+          </div>
+          <div class="field">
+            <label for="regEmail">E-mail</label>
+            <div class="input-wrap">
+              <svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg>
+              <input id="regEmail" type="email" placeholder="seu@email.com" autocomplete="email" autocapitalize="none" spellcheck="false" />
+            </div>
+            <span class="field-error" id="err-regEmail"></span>
+          </div>
+          <div class="field">
+            <label for="regCpf">CPF</label>
+            <div class="input-wrap">
+              <svg class="icon" aria-hidden="true"><use href="#i-id"/></svg>
+              <input id="regCpf" type="text" placeholder="000.000.000-00" autocomplete="off" inputmode="numeric" />
+            </div>
+            <span class="hint">É pelo CPF que as lojas te reconhecem — um cadastro só na rede inteira.</span>
+            <span class="field-error" id="err-regCpf"></span>
+          </div>
+          <div class="field">
+            <label for="regSenha">Crie uma senha</label>
+            <div class="input-wrap">
+              <svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>
+              <input id="regSenha" type="password" placeholder="Mínimo de 6 caracteres" autocomplete="new-password" />
+              <button type="button" class="eye" data-eye="regSenha" aria-label="Mostrar ou ocultar a senha"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg></button>
+            </div>
+            <span class="field-error" id="err-regSenha"></span>
+          </div>
+          <div class="field">
+            <label for="regSenha2">Confirme a senha</label>
+            <div class="input-wrap">
+              <svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>
+              <input id="regSenha2" type="password" placeholder="Digite a senha de novo" autocomplete="new-password" />
+              <button type="button" class="eye" data-eye="regSenha2" aria-label="Mostrar ou ocultar a senha"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg></button>
+            </div>
+            <span class="field-error" id="err-regSenha2"></span>
+          </div>
+          <button type="submit" class="auth-cta" id="registerBtn">Criar conta e entrar</button>
+          <div class="auth-row" style="justify-content:center">
+            <button type="button" class="auth-link" id="goEntrar">Já tenho conta, quero entrar</button>
+          </div>
+        </form>
+
+        <p class="auth-note">Sua conta começa zerada, sem pontos. Seu cadastro é único na rede, pelo CPF.</p>
+      </div>
+
+      <div id="authForgot" hidden>
+        <button type="button" class="back-btn" id="forgotBack" style="margin-top:0"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg> Voltar para o login</button>
+        <h2>Recuperar senha</h2>
+        <p class="auth-sub">Informe o e-mail da sua conta que a gente envia um link para você criar uma nova senha.</p>
+
+        <div class="auth-alert" id="forgotAlert" role="status" aria-live="polite"></div>
+
+        <form class="auth-form" id="forgotForm" novalidate>
+          <div class="field">
+            <label for="forgotEmail">E-mail da conta</label>
+            <div class="input-wrap">
+              <svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg>
+              <input id="forgotEmail" type="email" placeholder="seu@email.com" autocomplete="email" autocapitalize="none" spellcheck="false" />
+            </div>
+            <span class="field-error" id="err-forgotEmail"></span>
+          </div>
+          <button type="submit" class="auth-cta" id="forgotBtnSubmit">Enviar link de recuperação</button>
+        </form>
+      </div>
+
+      <div id="authComplete" hidden>
+        <h2>Complete seu cadastro</h2>
+        <p class="auth-sub">Sua conta de acesso já existe, mas falta ligar ela ao seu cadastro na rede. Informe nome, telefone e CPF para terminar — se uma loja já te cadastrou pelo CPF, a gente vincula sem duplicar e mantém seu saldo.</p>
+        <div class="auth-alert" id="completeAlert" role="status" aria-live="polite"></div>
+        <form class="auth-form" id="completeForm" novalidate>
+          <div class="field">
+            <label for="compNome">Nome completo</label>
+            <div class="input-wrap">
+              <svg class="icon" aria-hidden="true"><use href="#i-user"/></svg>
+              <input id="compNome" type="text" placeholder="Seu nome completo" autocomplete="name" />
+            </div>
+            <span class="field-error" id="err-compNome"></span>
+          </div>
+          <div class="field">
+            <label for="compTelefone">Telefone (WhatsApp)</label>
+            <div class="input-wrap">
+              <svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg>
+              <input id="compTelefone" type="tel" placeholder="(00) 00000-0000" autocomplete="tel" inputmode="numeric" />
+            </div>
+            <span class="field-error" id="err-compTelefone"></span>
+          </div>
+          <div class="field">
+            <label for="compCpf">CPF</label>
+            <div class="input-wrap">
+              <svg class="icon" aria-hidden="true"><use href="#i-id"/></svg>
+              <input id="compCpf" type="text" placeholder="000.000.000-00" autocomplete="off" inputmode="numeric" />
+            </div>
+            <span class="field-error" id="err-compCpf"></span>
+          </div>
+          <button type="submit" class="auth-cta" id="completeBtn">Concluir cadastro e entrar</button>
+          <div class="auth-row" style="justify-content:center">
+            <button type="button" class="auth-link" id="completeSair">Sair e usar outra conta</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <div class="logo">
+      <span class="logo-mark"><svg class="icon" aria-hidden="true"><use href="#i-coin"/></svg></span>
+      <span class="logo-txt">Shopping de Pontos<small>Rede de pontos</small></span>
+    </div>
+    <nav class="topnav" aria-label="Navegação principal">
+      <button data-nav="inicio" class="active">Início</button>
+      <button data-nav="painel">Meus pontos</button>
+      <button data-nav="rede">A rede</button>
+    </nav>
+    <button class="saldo-pill" data-nav="painel" aria-label="Ver meu saldo de pontos">
+      <span class="coin">P</span>
+      <span><small>Meu saldo</small><span id="saldoTopo">R$ 0,00</span></span>
+    </button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ================= INÍCIO ================= -->
+  <section class="view active" id="view-inicio" aria-label="Início">
+    <div class="hero">
+      <div class="hero-grid">
+        <div>
+          <h1>Compre numa loja, <em>ganhe desconto</em> em outra.</h1>
+          <p class="lead">As lojas parceiras numa rede só: cada compra devolve pontos que viram desconto na próxima loja.</p>
+          <div class="searchbar" id="searchbar">
+            <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+            <input id="searchInput" type="search" placeholder="Buscar loja, serviço ou produto…" aria-label="Buscar loja, serviço ou produto" autocomplete="off" />
+            <button class="clear" id="searchClear" aria-label="Limpar busca">✕</button>
+          </div>
+        </div>
+        <div class="saldo-card">
+          <span class="coin-big" aria-hidden="true">P</span>
+          <div class="lbl"><svg class="icon-sm" aria-hidden="true"><use href="#i-wallet"/></svg> Seu saldo de pontos</div>
+          <div class="valor"><span id="saldoHero">R$ 0,00</span> <small>em desconto</small></div>
+          <p>Vale nas lojas parceiras da rede, dentro do limite que cada loja aceita por compra.</p>
+          <button class="btn" data-nav="painel">Ver meus pontos</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="homeDefault">
+      <div class="sec">
+        <div class="sec-head">
+          <div>
+            <h2>Lojas parceiras</h2>
+            <p>As lojas que entrarem na rede aparecem aqui.</p>
+          </div>
+        </div>
+        <div id="lojasArea">
+          <div class="loading-box"><div class="spinner" aria-hidden="true"></div><span>Carregando as lojas parceiras…</span></div>
+        </div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-head">
+          <div>
+            <h2>Como funciona</h2>
+            <p>Simples: comprou, acumulou, usou em outra loja.</p>
+          </div>
+        </div>
+        <div class="steps">
+          <div class="step"><div class="n">1</div><h3>Compre numa loja parceira</h3><p>Mostre seu CPF ou o QR do seu cartão no caixa. Cada item devolve a % que a loja definiu.</p></div>
+          <div class="step"><div class="n">2</div><h3>Acumule pontos</h3><p>Os pontos caem no seu saldo em reais de desconto. Um cadastro só, reconhecido em todas as lojas da rede.</p></div>
+          <div class="step"><div class="n">3</div><h3>Use em outra loja</h3><p>Na próxima compra, abata seu saldo do valor — até o limite que aquela loja aceita. O desconto é concedido pela própria loja.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="homeSearch" hidden>
+      <div class="sec">
+        <div class="sec-head"><div><h2 id="searchTitle">Resultados</h2></div></div>
+        <div id="searchArea"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= MEUS PONTOS ================= -->
+  <section class="view" id="view-painel" aria-label="Meus pontos">
+    <div class="sec" style="padding-top:22px">
+      <div class="sec-head">
+        <div>
+          <h2 style="font-size:1.6rem">Meus pontos</h2>
+          <p>Seu cartão da rede, seu saldo e suas movimentações.</p>
+        </div>
+        <button class="logout-btn" data-logout><svg class="icon" aria-hidden="true"><use href="#i-logout"/></svg>Sair</button>
+      </div>
+    </div>
+
+    <div class="panel-grid">
+      <div>
+        <div class="member-card" id="memberCard" role="button" tabindex="0" aria-haspopup="dialog"
+             aria-label="Abrir minha carteira digital com o cartão completo e o QR Code">
+          <div class="mc-top">
+            <div class="mc-brand">
+              <span class="logo-mark"><svg class="icon" aria-hidden="true"><use href="#i-coin"/></svg></span>
+              <span>Shopping de Pontos<br><small style="font-weight:700;opacity:.85">Cartão do cliente</small></span>
+            </div>
+            <div class="qr-box" id="qrBox" role="img" aria-label="QR Code do seu cartão para mostrar no caixa"></div>
+          </div>
+          <div class="mc-saldo">
+            <small>Saldo em pontos</small>
+            <div class="v" id="mcSaldo">R$ 0,00</div>
+            <p>para usar como desconto nas lojas parceiras da rede</p>
+          </div>
+          <div class="mc-id">
+            <div><small>Nome</small><strong id="mcNome">—</strong></div>
+            <div><small>ID único</small><strong id="mcId">—</strong></div>
+            <div><small>CPF</small><strong id="mcCpf">—</strong></div>
+          </div>
+          <span class="mc-hint"><svg class="icon-sm" aria-hidden="true"><use href="#i-expand"/></svg>Toque para abrir sua carteira</span>
+        </div>
+
+        <div class="stat-row">
+          <div class="stat"><small>Ganhou até agora</small><strong style="color:var(--brand)" id="statGanhou">R$ 0,00</strong></div>
+          <div class="stat"><small>Usou em desconto</small><strong style="color:var(--amber)" id="statUsou">R$ 0,00</strong></div>
+          <div class="stat"><small>Lojas que te reconhecem</small><strong id="statLojas">0 lojas</strong></div>
+        </div>
+
+        <div class="card" style="margin-top:16px">
+          <h2>Minha conta</h2>
+          <p class="sub">Dados do seu cadastro único na rede.</p>
+          <div class="acc-rows">
+            <div class="acc-row"><span>Nome</span><strong id="accNome">—</strong></div>
+            <div class="acc-row"><span>E-mail</span><strong id="accEmail">—</strong></div>
+            <div class="acc-row"><span>Telefone</span><strong id="accTelefone">—</strong></div>
+            <div class="acc-row"><span>CPF</span><strong id="accCpf">—</strong></div>
+          </div>
+          <button class="logout-btn" data-logout style="margin-top:16px"><svg class="icon" aria-hidden="true"><use href="#i-logout"/></svg>Sair da conta</button>
+        </div>
+
+        <div class="card" style="margin-top:16px">
+          <h2>Como usar no caixa</h2>
+          <p class="sub">Mostre o QR do cartão ou informe seu CPF. A loja parceira reconhece seu cadastro único, lança a compra e você escolhe quanto do saldo quer abater — até o limite que ela aceita por compra.</p>
+          <div class="rules">
+            <span class="rule"><svg class="icon-sm" aria-hidden="true"><use href="#i-id"/></svg> Um cadastro só, pelo CPF</span>
+            <span class="rule"><svg class="icon-sm" aria-hidden="true"><use href="#i-check"/></svg> Sem duplicar em cada loja</span>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card" id="extratoCard">
+          <h2>Extrato de pontos</h2>
+          <p class="sub">Ganhos e usos na rede.</p>
+          <div id="extratoArea"><p class="panel-empty">Carregando seu extrato…</p></div>
+        </div>
+
+        <div class="card" id="conhecidasCard" style="margin-top:16px">
+          <h2>Lojas onde você já é reconhecido</h2>
+          <p class="sub" id="conhecidasSub">Lojas onde seu cadastro já foi reconhecido pelo CPF.</p>
+          <div id="conhecidasArea"><p class="panel-empty">Carregando…</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= A REDE ================= -->
+  <section class="view" id="view-rede" aria-label="Como funciona a rede">
+    <div class="rede-hero">
+      <h1>Uma base de clientes só, compartilhada entre as lojas parceiras.</h1>
+      <p>Cada loja traz os clientes dela para a rede. Quem compra numa loja participante vira cliente das outras — e ganha desconto circulando entre elas.</p>
+    </div>
+
+    <div class="sec">
+      <div class="sec-head">
+        <div>
+          <h2>A base agrupada</h2>
+          <p>O cliente de uma loja é cliente do sistema inteiro.</p>
+        </div>
+      </div>
+      <div class="base-diagram">
+        <div class="base-box">
+          <div class="base-ic"><svg class="icon" aria-hidden="true"><use href="#i-store"/></svg></div>
+          <h3>Uma loja parceira</h3>
+          <p>cadastra os clientes dela pelo CPF, na lista dela dentro da rede</p>
+        </div>
+        <div class="base-op" aria-hidden="true">+</div>
+        <div class="base-box">
+          <div class="base-ic"><svg class="icon" aria-hidden="true"><use href="#i-store"/></svg></div>
+          <h3>Outra loja parceira</h3>
+          <p>cadastra os clientes dela do mesmo jeito, sem duplicar quem já está na rede</p>
+        </div>
+        <div class="base-op" aria-hidden="true">=</div>
+        <div class="base-box total">
+          <div class="base-ic"><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg></div>
+          <h3>Base compartilhada da rede</h3>
+          <p>Cada loja passa a vender para a base inteira — e cada cliente ganha desconto em todas as lojas participantes.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-head"><div><h2>Ganhar e usar, passo a passo</h2></div></div>
+      <div class="steps">
+        <div class="step"><div class="n"><svg class="icon" aria-hidden="true"><use href="#i-id"/></svg></div><h3>1 · Cadastro único pelo CPF</h3><p>Você se cadastra uma vez só, com um ID único. Chegou em outra loja da rede, ela te reconhece pelo CPF — nada de preencher ficha de novo em cada lugar.</p></div>
+        <div class="step"><div class="n"><svg class="icon" aria-hidden="true"><use href="#i-pct"/></svg></div><h3>2 · Cada loja define a %</h3><p>Não existe porcentagem fixa: cada loja escolhe quanto cada produto, serviço ou combo devolve em pontos, e define um limite para o desconto que concede.</p></div>
+        <div class="step"><div class="n"><svg class="icon" aria-hidden="true"><use href="#i-gift"/></svg></div><h3>3 · Desconto na próxima loja</h3><p>Seu saldo abate o valor da compra em qualquer loja parceira, até o limite que ela configurou. Hoje ela dá desconto pro cliente da outra; amanhã, a outra dá pro cliente dela.</p></div>
+      </div>
+
+      <div class="warn-card">
+        <svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>
+        <div>
+          <h3>Ponto é desconto, não é dinheiro</h3>
+          <p>Não existe um fundo guardando seu saldo: quem concede o desconto é a própria loja, na hora da venda, dentro do limite que ela definiu no painel dela. Por isso cada loja mostra quanto devolve e até quanto aceita em pontos por compra.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-head"><div><h2>Perguntas frequentes</h2></div></div>
+      <div class="faq">
+        <details>
+          <summary>Preciso me cadastrar em cada loja? <svg class="icon" aria-hidden="true"><use href="#i-chev-d"/></svg></summary>
+          <p>Não. Seu cadastro é único, pelo CPF, com um ID só na rede. Se você entrou por uma loja, as outras já te reconhecem pelo CPF — sem duplicar cadastro.</p>
+        </details>
+        <details>
+          <summary>Quanto cada compra devolve em pontos? <svg class="icon" aria-hidden="true"><use href="#i-chev-d"/></svg></summary>
+          <p>Depende da loja e do item: cada lojista define a % de cada produto, serviço ou combo no painel dele, podendo fazer campanhas próprias. Não há % fixa da rede.</p>
+        </details>
+        <details>
+          <summary>Posso usar todo o meu saldo de uma vez? <svg class="icon" aria-hidden="true"><use href="#i-chev-d"/></svg></summary>
+          <p>Até o limite que a loja aceita por compra, definido por ela. Assim a loja concede o desconto sem ficar no prejuízo.</p>
+        </details>
+        <details>
+          <summary>Os pontos viram dinheiro ou Pix? <svg class="icon" aria-hidden="true"><use href="#i-chev-d"/></svg></summary>
+          <p>Não. Ponto é desconto: ele abate o valor da sua próxima compra dentro da rede. Não é saldo em dinheiro nem pode ser sacado.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ================= LOJA ================= -->
+  <section class="view" id="view-loja" aria-label="Página da loja">
+    <div class="sec" style="padding-top:18px">
+      <button type="button" class="back-btn" id="lojaVoltar"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg> Voltar para as lojas</button>
+      <div id="lojaArea">
+        <div class="loading-box"><div class="spinner" aria-hidden="true"></div><span>Carregando a loja…</span></div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="f-in">
+      <span><strong style="color:var(--ink)">Shopping de Pontos</strong><br>Compre numa loja, ganhe desconto em outra.</span>
+      <a href="#portal" id="portalLink">Tem uma loja? Portal do Parceiro</a>
+    </div>
+  </footer>
+</main>
+
+<nav class="bottomnav" aria-label="Navegação do app">
+  <button data-nav="inicio" class="active"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg>Início</button>
+  <button data-nav="buscar"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>Buscar</button>
+  <button data-nav="painel"><svg class="icon" aria-hidden="true"><use href="#i-wallet"/></svg>Meus pontos</button>
+  <button data-nav="rede"><svg class="icon" aria-hidden="true"><use href="#i-net"/></svg>A rede</button>
+</nav>
+
+<!-- ================= CARTEIRA DIGITAL ================= -->
+<div class="wallet-overlay" id="walletOverlay" role="dialog" aria-modal="true" aria-labelledby="walletTitle">
+  <div class="wallet-shell">
+    <div class="wallet-head">
+      <span><small>Shopping de Pontos</small><strong id="walletTitle">Minha carteira</strong></span>
+      <button type="button" class="wallet-close" id="walletClose" aria-label="Fechar a carteira">
+        <svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>
+      </button>
+    </div>
+
+    <div class="wallet-flip">
+      <div class="wallet-inner" id="walletInner">
+        <div class="wallet-face wallet-front" id="walletFront">
+          <div class="w-top">
+            <div class="w-brand">
+              <span class="logo-mark"><svg class="icon" aria-hidden="true"><use href="#i-coin"/></svg></span>
+              <span>Shopping de Pontos<small>Cartão do cliente</small></span>
+            </div>
+            <span class="w-contactless" aria-hidden="true"><svg class="icon"><use href="#i-contactless"/></svg></span>
+          </div>
+
+          <div class="w-chip-row">
+            <span class="w-chip" aria-hidden="true"></span>
+            <span class="w-status"><i aria-hidden="true"></i>Cartão ativo</span>
+          </div>
+
+          <div class="w-saldo">
+            <small>Saldo em pontos</small>
+            <div class="v" id="wSaldo">R$ 0,00</div>
+            <p>para usar como desconto nas lojas parceiras da rede</p>
+          </div>
+
+          <div class="w-qr" id="walletQr" role="img" aria-label="QR Code grande do seu cartão para o lojista escanear no balcão"></div>
+          <p class="w-qr-cap">Mostre este QR no balcão
+            <span>o lojista encontra seu cadastro e vê seus pontos na hora</span>
+          </p>
+
+          <div class="w-id">
+            <div><small>Nome</small><strong id="wNome">—</strong></div>
+            <div><small>ID único</small><strong id="wId">—</strong></div>
+            <div><small>CPF</small><strong id="wCpf">—</strong></div>
+            <div><small>Validade</small><strong>Uso contínuo na rede</strong></div>
+          </div>
+        </div>
+
+        <div class="wallet-face wallet-back" id="walletBack" aria-label="Verso do cartão" aria-hidden="true">
+          <h3 class="w-back-h">Seus dados na rede</h3>
+          <p class="w-back-sub">Um cadastro só, pelo CPF, reconhecido em todas as lojas participantes.</p>
+          <div class="w-rows">
+            <div class="w-row"><span>Nome</span><strong id="wbNome">—</strong></div>
+            <div class="w-row"><span>ID único</span><strong id="wbId">—</strong></div>
+            <div class="w-row"><span>CPF</span><strong id="wbCpf">—</strong></div>
+            <div class="w-row"><span>E-mail</span><strong id="wbEmail">—</strong></div>
+            <div class="w-row"><span>Telefone</span><strong id="wbTelefone">—</strong></div>
+            <div class="w-row"><span>Saldo em pontos</span><strong id="wbSaldo">R$ 0,00</strong></div>
+            <div class="w-row"><span>Status do cartão</span><strong>Ativo · uso contínuo na rede</strong></div>
+          </div>
+
+          <div class="w-sec">
+            <h3>Extrato recente</h3>
+            <div id="wExtrato"><p class="w-empty">Nenhuma movimentação ainda — sua conta começa zerada. Na primeira compra, os pontos aparecem aqui.</p></div>
+          </div>
+
+          <div class="w-sec">
+            <h3>Lojas onde você já é cliente</h3>
+            <div id="wLojas"><p class="w-empty">Nenhuma ainda. Mostre este QR na primeira loja parceira e ela já passa a te reconhecer pelo CPF.</p></div>
+          </div>
+
+          <div class="w-sec">
+            <h3>Como usar</h3>
+            <ul class="w-rules">
+              <li>Mostre o QR ou informe seu ID/CPF no balcão — o lojista te encontra sem novo cadastro.</li>
+              <li>Cada compra devolve a % que a loja definiu para aquele item, direto no seu saldo.</li>
+              <li>O saldo abate a próxima compra em qualquer loja parceira, até o limite que ela aceita.</li>
+              <li>Ponto é desconto concedido pela própria loja — não é dinheiro nem Pix.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="wallet-actions">
+      <button type="button" class="wallet-btn primary" id="walletFlip" aria-pressed="false">
+        <svg class="icon" aria-hidden="true"><use href="#i-flip"/></svg><span id="walletFlipTxt">Virar cartão</span>
+      </button>
+      <button type="button" class="wallet-btn" id="walletExtrato">
+        <svg class="icon" aria-hidden="true"><use href="#i-list"/></svg>Ver extrato
+      </button>
+      <button type="button" class="wallet-btn" id="walletLojas">
+        <svg class="icon" aria-hidden="true"><use href="#i-store"/></svg>Minhas lojas
+      </button>
+    </div>
+    <p class="wallet-note">Chegou na loja? É só abrir esta carteira e mostrar o QR ou o seu ID no balcão — o lojista encontra você e vê quantos pontos tem para usar.</p>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* Shopping de Pontos — Firebase real (Auth + Firestore).
+   Projeto: shopping-de-pontos. Sem dados fictícios: lojas, saldo,
+   extrato e vínculos vêm do Firestore do cliente logado. */
+var firebaseConfig = {
+  apiKey: "AIzaSyBmIZ1xnhVAYFapbzy_MyZ70nMtelzW5Bk",
+  authDomain: "shopping-de-pontos.firebaseapp.com",
+  projectId: "shopping-de-pontos",
+  storageBucket: "shopping-de-pontos.firebasestorage.app",
+  messagingSenderId: "135644247563",
+  appId: "1:135644247563:web:3c7da9feda00d524d4790e"
+};
+var SDK = "https://www.gstatic.com/firebasejs/10.12.2/";
+
+function $(id){ return document.getElementById(id); }
+function brl(v){ return (Number(v)||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"}); }
+function soDigitos(v){ return (v||"").replace(/\D/g,""); }
+function emailValido(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test((v||"").trim()); }
+function esc(v){
+  return String(v==null?"":v).replace(/[&<>"']/g,function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+function num(v, padrao){ var n = Number(v); return isFinite(n) ? n : (padrao||0); }
+function pct(v){ var n = num(v,0); return (Math.round(n*10)/10).toLocaleString("pt-BR")+"%"; }
+
+var toastTimer = null;
+function toast(msg){
+  var t = $("toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 3600);
+}
+
+/* ---------- Estado ---------- */
+var FB = null;              // {auth, db, A:authFns, F:firestoreFns}
+var sdkErro = false;
+var authUser = null;
+var cliente = null;         // {id, nome, email, telefone, idRede, saldoPontos, lojasIds, cpf}
+var lojasCache = null;      // null = ainda não carregou
+var lojasErro = null;
+var extratoCache = [];
+var conhecidasCache = [];
+var fluxoOcupado = false;   // cadastro/vínculo em andamento: segura o onAuthStateChanged
+var lojaAbertaId = null;
+
+function esconderSplash(){ $("splash").hidden = true; }
+function mostrarSplash(){ $("splash").hidden = false; }
+
+/* ---------- Erros em pt-BR ---------- */
+function msgErro(e){
+  var code = (e && e.code) || "";
+  if (!navigator.onLine || code==="auth/network-request-failed" || code==="unavailable")
+    return "Sem conexão com a internet. Confira seu Wi-Fi/dados e tente de novo.";
+  switch(code){
+    case "auth/email-already-in-use":
+      return "Já existe uma conta com esse e-mail. Toque em “Entrar” para acessar ou recupere a senha.";
+    case "auth/weak-password":
+      return "A senha é muito fraca. Use pelo menos 6 caracteres, misturando letras e números.";
+    case "auth/invalid-email":
+      return "Esse e-mail não parece válido. Confira e tente de novo.";
+    case "auth/invalid-credential":
+    case "auth/wrong-password":
+    case "auth/user-not-found":
+      return "E-mail ou senha incorretos. Confira e tente de novo — ou toque em “Esqueci minha senha”.";
+    case "auth/too-many-requests":
+      return "Muitas tentativas seguidas. Espere alguns minutos e tente de novo.";
+    case "auth/operation-not-allowed":
+      return "O login por e-mail ainda não foi ativado no Firebase. Ative Authentication → Método de login → E-mail/senha no console do projeto e tente de novo.";
+    case "auth/user-disabled":
+      return "Esta conta foi desativada. Fale com a loja parceira ou com o suporte da rede.";
+    case "permission-denied":
+      return "Sem permissão para acessar os dados. As regras do Firestore precisam ser coladas e publicadas no console do Firebase (Firestore Database → Regras).";
+    case "failed-precondition":
+      return "O banco de dados ainda não foi criado no Firebase. Crie o Firestore no console do projeto e tente de novo.";
+    default:
+      return "Algo não deu certo agora. Tente de novo em instantes." + (code ? " ("+code+")" : "");
+  }
+}
+function alerta(elId, msg, tipo){
+  var el = $(elId);
+  el.textContent = msg||"";
+  el.className = "auth-alert" + (msg ? " show "+(tipo||"ok") : "");
+}
+function alertaComRetry(elId, msg, fn){
+  var el = $(elId);
+  el.className = "auth-alert show err";
+  el.textContent = msg+" ";
+  var b = document.createElement("button");
+  b.type = "button"; b.textContent = "Tentar de novo";
+  b.addEventListener("click", fn);
+  el.appendChild(b);
+}
+function erroCampo(inputId, msg){
+  var inp = $(inputId), err = $("err-"+inputId);
+  if (err){ err.textContent = msg||""; err.classList.toggle("show", !!msg); }
+  if (inp) inp.classList.toggle("invalid", !!msg);
+  return !msg;
+}
+function limparErros(ids){ ids.forEach(function(id){ erroCampo(id,""); }); }
+function setBusy(btnId, ocupado, textoOcupado){
+  var b = $(btnId); if (!b) return;
+  if (ocupado){ b.dataset.txt = b.textContent; b.textContent = textoOcupado; b.disabled = true; }
+  else { if (b.dataset.txt) b.textContent = b.dataset.txt; b.disabled = false; }
+}
+
+/* ---------- Máscaras e validações locais ---------- */
+function mascaraCpf(v){
+  var d = soDigitos(v).slice(0,11);
+  if (d.length>9) return d.slice(0,3)+"."+d.slice(3,6)+"."+d.slice(6,9)+"-"+d.slice(9);
+  if (d.length>6) return d.slice(0,3)+"."+d.slice(3,6)+"."+d.slice(6);
+  if (d.length>3) return d.slice(0,3)+"."+d.slice(3);
+  return d;
+}
+function mascaraTelefone(v){
+  var d = soDigitos(v).slice(0,11);
+  if (d.length>6) return "("+d.slice(0,2)+") "+d.slice(2, d.length>10?7:6)+"-"+d.slice(d.length>10?7:6);
+  if (d.length>2) return "("+d.slice(0,2)+") "+d.slice(2);
+  if (d.length>0) return "("+d;
+  return d;
+}
+function cpfValido(v){
+  var d = soDigitos(v);
+  if (d.length!==11) return false;
+  if (/^(\d)\1{10}$/.test(d)) return false;
+  for (var t=9; t<=10; t++){
+    var soma=0;
+    for (var i=0;i<t;i++) soma += parseInt(d[i],10)*(t+1-i);
+    var resto = (soma*10)%11;
+    if (resto===10) resto=0;
+    if (resto!==parseInt(d[t],10)) return false;
+  }
+  return true;
+}
+function cpfMascarado(cpf){
+  var d = soDigitos(cpf);
+  if (d.length!==11) return "—";
+  return "•••."+d.slice(3,6)+"."+d.slice(6,9)+"-••";
+}
+/* Valida nome/telefone/CPF nos campos prefixados (reg/comp). Retorna dados ou null. */
+function validarDadosPessoais(p){
+  var nome = $(p+"Nome").value.trim().replace(/\s+/g," ");
+  var telefone = $(p+"Telefone").value.trim();
+  var cpf = soDigitos($(p+"Cpf").value);
+  var ok = true, primeiro = null;
+  function falhar(id,msg){ erroCampo(id,msg); if(!primeiro) primeiro=id; ok=false; }
+  if (nome.split(" ").filter(Boolean).length<2) falhar(p+"Nome","Informe seu nome completo (nome e sobrenome).");
+  var telDig = soDigitos(telefone);
+  if (telDig.length<10 || telDig.length>11) falhar(p+"Telefone","Informe um telefone válido com DDD.");
+  if (cpf.length!==11) falhar(p+"Cpf","Informe o CPF completo, com 11 dígitos.");
+  else if (!cpfValido(cpf)) falhar(p+"Cpf","Esse CPF não é válido. Confira os números e tente de novo.");
+  if (!ok){ if (primeiro) $(primeiro).focus(); return null; }
+  return { nome:nome, telefone:mascaraTelefone(telefone), telefoneDigits:telDig, cpf:cpf };
+}
+
+/* ---------- Navegação ---------- */
+var VIEWS = ["inicio","painel","rede","loja"];
+function mostrar(view){
+  VIEWS.forEach(function(v){ $("view-"+v).classList.toggle("active", v===view); });
+  document.querySelectorAll("[data-nav]").forEach(function(b){
+    if (b.closest(".bottomnav") || b.closest(".topnav"))
+      b.classList.toggle("active", b.getAttribute("data-nav")===view);
+  });
+  window.scrollTo({top:0, behavior:"instant"});
+}
+document.querySelectorAll("[data-nav]").forEach(function(b){
+  b.addEventListener("click", function(){
+    var nav = b.getAttribute("data-nav");
+    if (nav==="buscar"){
+      mostrar("inicio");
+      setTimeout(function(){
+        var inp = $("searchInput");
+        inp.focus({preventScroll:false});
+        inp.scrollIntoView({behavior:"smooth", block:"center"});
+      }, 60);
+    } else mostrar(nav);
+  });
+});
+$("portalLink").addEventListener("click", function(e){
+  e.preventDefault();
+  toast("Portal do Parceiro: endereço separado para os lojistas da rede.");
+});
+$("lojaVoltar").addEventListener("click", function(){ mostrar("inicio"); });
+
+/* ---------- Telas de autenticação ---------- */
+function mostrarAuth(qual){ // "main" | "forgot" | "complete"
+  document.body.classList.remove("authed");
+  $("authMain").hidden = qual!=="main";
+  $("authForgot").hidden = qual!=="forgot";
+  $("authComplete").hidden = qual!=="complete";
+  esconderSplash();
+  window.scrollTo({top:0});
+}
+function mostrarAba(aba){
+  var entrar = aba==="entrar";
+  $("tabEntrar").classList.toggle("active", entrar);
+  $("tabCriar").classList.toggle("active", !entrar);
+  $("tabEntrar").setAttribute("aria-selected", entrar?"true":"false");
+  $("tabCriar").setAttribute("aria-selected", entrar?"false":"true");
+  $("loginForm").hidden = !entrar;
+  $("registerForm").hidden = entrar;
+  $("authTitle").textContent = entrar ? "Bem-vindo de volta" : "Crie sua conta";
+  $("authSub").textContent = entrar
+    ? "Entre para abrir o shopping e ver seu saldo de pontos."
+    : "Um cadastro só, pelo CPF, reconhecido em todas as lojas da rede. Você começa zerado de pontos.";
+  limparErros(["loginId","loginSenha","regNome","regTelefone","regEmail","regCpf","regSenha","regSenha2"]);
+  alerta("authAlert","");
+}
+$("tabEntrar").addEventListener("click", function(){ mostrarAba("entrar"); });
+$("tabCriar").addEventListener("click", function(){ mostrarAba("criar"); });
+$("goCriar").addEventListener("click", function(){ mostrarAba("criar"); });
+$("goEntrar").addEventListener("click", function(){ mostrarAba("entrar"); });
+document.querySelectorAll("[data-eye]").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    var inp = $(btn.getAttribute("data-eye"));
+    var ver = inp.type==="password";
+    inp.type = ver ? "text" : "password";
+    btn.querySelector("use").setAttribute("href", ver ? "#i-eye-off" : "#i-eye");
+    inp.focus();
+  });
+});
+["regCpf","compCpf"].forEach(function(id){
+  $(id).addEventListener("input", function(e){ e.target.value = mascaraCpf(e.target.value); erroCampo(id,""); });
+});
+["regTelefone","compTelefone"].forEach(function(id){
+  $(id).addEventListener("input", function(e){ e.target.value = mascaraTelefone(e.target.value); erroCampo(id,""); });
+});
+["loginId","loginSenha","regNome","regEmail","regSenha","regSenha2","forgotEmail","compNome"]
+.forEach(function(id){ $(id).addEventListener("input", function(){ erroCampo(id,""); }); });
+
+/* ---------- Firebase: inicialização ---------- */
+async function iniciarFirebase(){
+  var appMod = await import(SDK+"firebase-app.js");
+  var authMod = await import(SDK+"firebase-auth.js");
+  var fsMod = await import(SDK+"firebase-firestore.js");
+  var app = appMod.initializeApp(firebaseConfig);
+  var auth = authMod.getAuth(app);
+  try { await authMod.setPersistence(auth, authMod.browserLocalPersistence); } catch(e){}
+  FB = { auth:auth, db:fsMod.getFirestore(app), A:authMod, F:fsMod };
+  authMod.onAuthStateChanged(auth, function(user){
+    authUser = user;
+    if (fluxoOcupado) return; // cadastro/vínculo termina e chama tratarUsuario
+    tratarUsuario(user);
+  });
+}
+function exigirSdk(alertId){
+  if (FB) return true;
+  alerta(alertId, sdkErro
+    ? "Não foi possível carregar o serviço de contas (Firebase). Confira sua internet e recarregue a página."
+    : "Conectando ao serviço de contas… espere um instante e tente de novo.", "err");
+  return false;
+}
+
+/* ---------- Sessão: decide a tela pelo tipo de conta ---------- */
+async function tratarUsuario(user){
+  if (!user){
+    cliente = null;
+    mostrarAuth("main");
+    return;
+  }
+  mostrarSplash();
+  try {
+    var F = FB.F;
+    var uSnap = await F.getDoc(F.doc(FB.db, "usuarios", user.uid));
+    if (uSnap.exists() && uSnap.data().tipo === "lojista"){
+      await FB.A.signOut(FB.auth);
+      mostrarAuth("main");
+      mostrarAba("entrar");
+      alerta("authAlert","Esta conta é de lojista. Para gerenciar sua loja, use o Portal do Parceiro. Aqui no Shopping entram só os clientes da rede.","err");
+      return;
+    }
+    if (uSnap.exists() && uSnap.data().tipo === "cliente" && uSnap.data().clienteId){
+      await carregarCliente(uSnap.data().clienteId, user);
+      entrarNoShopping();
+      return;
+    }
+    // Conta de acesso existe, mas a ficha na rede ainda não foi ligada.
+    mostrarAuth("complete");
+    alerta("completeAlert","");
+  } catch(e){
+    mostrarAuth("main");
+    alertaComRetry("authAlert", msgErro(e), function(){ tratarUsuario(authUser); });
+  }
+}
+async function carregarCliente(clienteId, user){
+  var F = FB.F;
+  var cSnap = await F.getDoc(F.doc(FB.db, "clientes", clienteId));
+  if (!cSnap.exists()) throw { code:"cliente-nao-encontrado" };
+  var d = cSnap.data();
+  var cpf = "";
+  try {
+    var pSnap = await F.getDoc(F.doc(FB.db, "clientesPrivado", clienteId));
+    if (pSnap.exists()) cpf = pSnap.data().cpf || "";
+  } catch(e){ /* CPF mascarado fica "—" se a leitura privada falhar */ }
+  cliente = {
+    id: clienteId,
+    nome: d.nome || "",
+    email: d.email || (user && user.email) || "",
+    telefone: d.telefone || "",
+    idRede: d.idRede || ("SP-"+clienteId.slice(0,6).toUpperCase()),
+    saldoPontos: num(d.saldoPontos,0),
+    lojasIds: Array.isArray(d.lojasIds) ? d.lojasIds : [],
+    cpf: cpf
+  };
+}
+function entrarNoShopping(mensagem){
+  aplicarCliente();
+  document.body.classList.add("authed");
+  esconderSplash();
+  mostrar("inicio");
+  carregarLojas();
+  carregarExtratoEConhecidas();
+  if (mensagem) toast(mensagem);
+}
+function aplicarCliente(){
+  if (!cliente) return;
+  var saldo = brl(cliente.saldoPontos);
+  $("mcNome").textContent = cliente.nome || "—";
+  $("mcId").textContent = cliente.idRede;
+  $("mcCpf").textContent = cpfMascarado(cliente.cpf);
+  $("accNome").textContent = cliente.nome || "—";
+  $("accEmail").textContent = cliente.email || "—";
+  $("accTelefone").textContent = cliente.telefone || "—";
+  $("accCpf").textContent = cpfMascarado(cliente.cpf);
+  $("saldoTopo").textContent = saldo;
+  $("saldoHero").textContent = saldo;
+  $("mcSaldo").textContent = saldo;
+  $("statLojas").textContent = cliente.lojasIds.length + (cliente.lojasIds.length===1 ? " loja" : " lojas");
+  renderQr($("qrBox"));
+  renderQr($("walletQr"));
+  atualizarCarteira();
+}
+async function sairDaConta(){
+  fecharCarteira();
+  try { if (FB) await FB.A.signOut(FB.auth); } catch(e){}
+  cliente = null; lojasCache = null; extratoCache = []; conhecidasCache = [];
+  mostrarAuth("main");
+  mostrarAba("entrar");
+  $("loginSenha").value = "";
+  alerta("authAlert","Você saiu da sua conta. Entre de novo quando quiser.","ok");
+}
+document.querySelectorAll("[data-logout]").forEach(function(btn){
+  btn.addEventListener("click", sairDaConta);
+});
+$("completeSair").addEventListener("click", sairDaConta);
+
+/* ---------- CPF único: criar ou vincular (transação) ----------
+   Retorna {clienteId, vinculado}. Lança {code:"cpf-existe"} se o CPF
+   já pertence a outra conta/e-mail — nada é duplicado. */
+async function vincularOuCriarCliente(user, dados){
+  var F = FB.F, db = FB.db;
+  var email = (user.email||"").toLowerCase();
+  return F.runTransaction(db, async function(tx){
+    var idxRef = F.doc(db, "cpfIndex", dados.cpf);
+    var idxSnap = await tx.get(idxRef);
+    var agora = F.serverTimestamp();
+    if (idxSnap.exists()){
+      var idx = idxSnap.data();
+      if (idx.authUid && idx.authUid !== user.uid) throw { code:"cpf-existe" };
+      if ((idx.email||"").toLowerCase() !== email) throw { code:"cpf-existe" };
+      var clienteId = idx.clienteId;
+      // Pré-cadastro do lojista: assume a ficha mantendo saldo e extrato.
+      tx.update(F.doc(db,"clientes",clienteId), {
+        authUid:user.uid, nome:dados.nome, nomeLower:dados.nome.toLowerCase(),
+        telefone:dados.telefone, telefoneDigits:dados.telefoneDigits, atualizadoEm:agora
+      });
+      tx.update(F.doc(db,"clientesPrivado",clienteId), { authUid:user.uid });
+      tx.update(idxRef, { authUid:user.uid });
+      tx.set(F.doc(db,"usuarios",user.uid),
+        { tipo:"cliente", email:email, clienteId:clienteId, criadoEm:agora });
+      return { clienteId:clienteId, vinculado:true };
+    }
+    var novoRef = F.doc(F.collection(db,"clientes"));
+    var idRede = "SP-"+novoRef.id.slice(0,6).toUpperCase();
+    tx.set(novoRef, {
+      nome:dados.nome, nomeLower:dados.nome.toLowerCase(),
+      telefone:dados.telefone, telefoneDigits:dados.telefoneDigits,
+      email:email, idRede:idRede, saldoPontos:0, authUid:user.uid,
+      lojasIds:[], totalCompras:0, ultimaCompraEm:null,
+      criadoEm:agora, atualizadoEm:agora
+    });
+    tx.set(F.doc(db,"clientesPrivado",novoRef.id),
+      { cpf:dados.cpf, email:email, authUid:user.uid, criadoEm:agora });
+    tx.set(idxRef,
+      { cpf:dados.cpf, clienteId:novoRef.id, email:email, authUid:user.uid, criadoEm:agora });
+    tx.set(F.doc(db,"usuarios",user.uid),
+      { tipo:"cliente", email:email, clienteId:novoRef.id, criadoEm:agora });
+    return { clienteId:novoRef.id, vinculado:false };
+  });
+}
+
+/* ---------- Entrar ---------- */
+$("loginForm").addEventListener("submit", async function(e){
+  e.preventDefault();
+  limparErros(["loginId","loginSenha"]);
+  alerta("authAlert","");
+  var email = $("loginId").value.trim(), senha = $("loginSenha").value;
+  var ok = true;
+  if (!email) ok = erroCampo("loginId","Informe seu e-mail para entrar.") && ok;
+  else if (!emailValido(email)) ok = erroCampo("loginId","Esse e-mail não parece válido. Confira e tente de novo.") && ok;
+  if (!senha) ok = erroCampo("loginSenha","Digite sua senha.") && ok;
+  if (!ok) return;
+  if (!exigirSdk("authAlert")) return;
+  setBusy("loginBtn", true, "Entrando…");
+  try {
+    await FB.A.signInWithEmailAndPassword(FB.auth, email, senha);
+    // onAuthStateChanged carrega a ficha e abre o shopping.
+  } catch(err){
+    alerta("authAlert", msgErro(err), "err");
+  } finally { setBusy("loginBtn", false); }
+});
+
+/* ---------- Criar conta ---------- */
+$("registerForm").addEventListener("submit", async function(e){
+  e.preventDefault();
+  limparErros(["regNome","regTelefone","regEmail","regCpf","regSenha","regSenha2"]);
+  alerta("authAlert","");
+  // Validação local completa ANTES de qualquer chamada ao Firebase.
+  var dados = validarDadosPessoais("reg");
+  var email = $("regEmail").value.trim();
+  var senha = $("regSenha").value, senha2 = $("regSenha2").value;
+  var ok = !!dados;
+  if (!emailValido(email)){ erroCampo("regEmail","Informe um e-mail válido, ex.: seu@email.com."); ok=false; }
+  if (senha.length<6){ erroCampo("regSenha","A senha precisa ter pelo menos 6 caracteres."); ok=false; }
+  if (senha2!==senha){ erroCampo("regSenha2","As senhas não conferem. Digite a mesma senha nos dois campos."); ok=false; }
+  if (!ok) return;
+  if (!exigirSdk("authAlert")) return;
+
+  setBusy("registerBtn", true, "Criando sua conta…");
+  fluxoOcupado = true;
+  var cred = null;
+  try {
+    cred = await FB.A.createUserWithEmailAndPassword(FB.auth, email, senha);
+    var res = await vincularOuCriarCliente(cred.user, dados);
+    authUser = cred.user;
+    await carregarCliente(res.clienteId, cred.user);
+    fluxoOcupado = false;
+    entrarNoShopping(res.vinculado
+      ? "Cadastro vinculado, "+cliente.nome.split(" ")[0]+"! Seu saldo e histórico foram mantidos."
+      : "Conta criada, "+cliente.nome.split(" ")[0]+"! Seu ID único é "+cliente.idRede+". Saldo zerado.");
+  } catch(err){
+    fluxoOcupado = false;
+    if (err && err.code==="cpf-existe"){
+      // CPF de outra pessoa: apaga a conta de acesso recém-criada, sem duplicar nada.
+      try { if (cred) await FB.A.deleteUser(cred.user); } catch(e2){
+        try { await FB.A.signOut(FB.auth); } catch(e3){}
+      }
+      authUser = null;
+      mostrarAuth("main"); mostrarAba("entrar");
+      alerta("authAlert","Este CPF já tem cadastro na rede. Faça login ou recupere a senha.","err");
+    } else if (cred && authUser){
+      // Conta criada mas a ficha não gravou (ex.: regras não coladas):
+      // cai na tela de completar o cadastro, sem perder a conta.
+      mostrarAuth("complete");
+      alerta("completeAlert", msgErro(err)+" Confira os dados e toque em “Concluir cadastro” para tentar de novo.","err");
+      $("compNome").value = dados.nome;
+      $("compTelefone").value = dados.telefone;
+      $("compCpf").value = mascaraCpf(dados.cpf);
+    } else {
+      alerta("authAlert", msgErro(err), "err");
+    }
+  } finally { setBusy("registerBtn", false); }
+});
+
+/* ---------- Completar cadastro (conta sem ficha) ---------- */
+$("completeForm").addEventListener("submit", async function(e){
+  e.preventDefault();
+  limparErros(["compNome","compTelefone","compCpf"]);
+  alerta("completeAlert","");
+  var dados = validarDadosPessoais("comp");
+  if (!dados) return;
+  if (!exigirSdk("completeAlert")) return;
+  if (!authUser){ mostrarAuth("main"); return; }
+  setBusy("completeBtn", true, "Concluindo…");
+  fluxoOcupado = true;
+  try {
+    var res = await vincularOuCriarCliente(authUser, dados);
+    await carregarCliente(res.clienteId, authUser);
+    fluxoOcupado = false;
+    entrarNoShopping(res.vinculado
+      ? "Cadastro vinculado! Seu saldo e histórico foram mantidos."
+      : "Cadastro concluído! Seu ID único é "+cliente.idRede+". Saldo zerado.");
+  } catch(err){
+    fluxoOcupado = false;
+    if (err && err.code==="cpf-existe")
+      alerta("completeAlert","Este CPF já tem cadastro na rede com outro e-mail. Saia e faça login com a conta certa, ou recupere a senha.","err");
+    else
+      alerta("completeAlert", msgErro(err), "err");
+  } finally { setBusy("completeBtn", false); }
+});
+
+/* ---------- Esqueci minha senha (link real por e-mail) ---------- */
+$("forgotBtn").addEventListener("click", function(){
+  mostrarAuth("forgot");
+  alerta("forgotAlert","");
+  limparErros(["forgotEmail"]);
+  var id = $("loginId").value.trim();
+  if (emailValido(id)) $("forgotEmail").value = id;
+  setTimeout(function(){ $("forgotEmail").focus(); }, 60);
+});
+$("forgotBack").addEventListener("click", function(){
+  mostrarAuth("main"); mostrarAba("entrar");
+});
+$("forgotForm").addEventListener("submit", async function(e){
+  e.preventDefault();
+  limparErros(["forgotEmail"]);
+  alerta("forgotAlert","");
+  var email = $("forgotEmail").value.trim();
+  if (!emailValido(email)){
+    erroCampo("forgotEmail","Informe um e-mail válido para receber o link, ex.: seu@email.com.");
+    $("forgotEmail").focus();
+    return;
+  }
+  if (!exigirSdk("forgotAlert")) return;
+  setBusy("forgotBtnSubmit", true, "Enviando…");
+  try {
+    await FB.A.sendPasswordResetEmail(FB.auth, email);
+    alerta("forgotAlert","Se o e-mail tiver cadastro, enviamos o link de recuperação. Confira sua caixa de entrada e o spam.","ok");
+  } catch(err){
+    var code = err && err.code;
+    if (code==="auth/user-not-found" || code==="auth/invalid-email")
+      alerta("forgotAlert","Se o e-mail tiver cadastro, enviamos o link de recuperação. Confira sua caixa de entrada e o spam.","ok");
+    else
+      alerta("forgotAlert", msgErro(err), "err");
+  } finally { setBusy("forgotBtnSubmit", false); }
+});
+
+/* ---------- Vitrine: lojas reais (ativa == true) ---------- */
+function estadoVazioLojas(){
+  return '<div class="empty"><div class="empty-ic"><svg class="icon" aria-hidden="true"><use href="#i-store"/></svg></div>'
+    + '<h3>Nenhuma loja na rede ainda</h3>'
+    + '<p>As lojas parceiras vão aparecer aqui assim que forem cadastradas no Portal do Parceiro — com vitrine, catálogo e a % de pontos de cada uma.</p></div>';
+}
+function estadoErro(msg, retryId){
+  return '<div class="empty"><div class="empty-ic"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg></div>'
+    + '<h3>Não foi possível carregar</h3><p>'+esc(msg)+'</p>'
+    + '<button type="button" id="'+retryId+'">Tentar de novo</button></div>';
+}
+function lojaCardHtml(loja){
+  var r = loja.regras || {};
+  var foto = fotoSrc(loja.fotoCapaUrl)
+    ? '<img src="'+esc(fotoSrc(loja.fotoCapaUrl))+'" alt="" loading="lazy" onerror="this.remove()" />'
+    : '<svg class="icon" aria-hidden="true"><use href="#i-store"/></svg>';
+  return '<button type="button" class="loja-card" data-loja="'+esc(loja.id)+'">'
+    + '<span class="loja-foto">'+foto+'</span>'
+    + '<span class="loja-body" style="display:block">'
+    + '<h3>'+esc(loja.nome||"Loja parceira")+'</h3>'
+    + '<span class="loja-meta">'
+    + (loja.categoria ? '<span class="tag">'+esc(loja.categoria)+'</span>' : '')
+    + '<span class="tag '+(loja.aberto?'on':'off')+'">'+(loja.aberto?'Aberta agora':'Fechada no momento')+'</span>'
+    + '</span>'
+    + (loja.descricao ? '<p>'+esc(loja.descricao)+'</p>' : '')
+    + '<span class="loja-pct" style="display:block">Devolve até '+pct(r.percentualPadrao)+' em pontos'
+    + (num(r.limitePorCompraPct,0)>0 ? ' · aceita até '+pct(r.limitePorCompraPct)+' do valor em saldo' : '')
+    + '</span></span></button>';
+}
+function ligarCardsLoja(area){
+  area.querySelectorAll("[data-loja]").forEach(function(card){
+    card.addEventListener("click", function(){ abrirLoja(card.getAttribute("data-loja")); });
+  });
+}
+function renderLojas(){
+  var area = $("lojasArea");
+  if (lojasErro){
+    area.innerHTML = estadoErro(lojasErro, "lojasRetry");
+    $("lojasRetry").addEventListener("click", carregarLojas);
+    return;
+  }
+  if (!lojasCache){
+    area.innerHTML = '<div class="loading-box"><div class="spinner" aria-hidden="true"></div><span>Carregando as lojas parceiras…</span></div>';
+    return;
+  }
+  if (!lojasCache.length){ area.innerHTML = estadoVazioLojas(); return; }
+  area.innerHTML = '<div class="lojas-grid">'+lojasCache.map(lojaCardHtml).join("")+'</div>';
+  ligarCardsLoja(area);
+}
+async function carregarLojas(){
+  lojasErro = null; renderLojas();
+  try {
+    var F = FB.F;
+    var q = F.query(F.collection(FB.db,"lojas"), F.where("ativa","==",true));
+    var snap = await F.getDocs(q);
+    lojasCache = snap.docs.map(function(d){ return Object.assign({id:d.id}, d.data()); });
+    lojasCache.sort(function(a,b){ return String(a.nome||"").localeCompare(String(b.nome||""),"pt-BR"); });
+  } catch(e){
+    lojasCache = null;
+    lojasErro = msgErro(e);
+  }
+  renderLojas();
+  aplicarBusca();
+}
+
+/* ---------- Busca na vitrine ---------- */
+var searchInput = $("searchInput");
+function aplicarBusca(){
+  var q = searchInput.value.trim().toLowerCase();
+  $("searchbar").classList.toggle("has-q", q.length>0);
+  var buscando = q.length>=2;
+  $("homeDefault").hidden = buscando;
+  $("homeSearch").hidden = !buscando;
+  if (!buscando) return;
+  $("searchTitle").textContent = 'Resultados para "'+searchInput.value.trim()+'"';
+  var area = $("searchArea");
+  if (lojasErro){
+    area.innerHTML = estadoErro(lojasErro, "searchRetry");
+    $("searchRetry").addEventListener("click", carregarLojas);
+    return;
+  }
+  if (!lojasCache){
+    area.innerHTML = '<div class="loading-box"><div class="spinner" aria-hidden="true"></div><span>Carregando as lojas parceiras…</span></div>';
+    return;
+  }
+  var achadas = lojasCache.filter(function(l){
+    return String(l.nome||"").toLowerCase().indexOf(q)>=0
+        || String(l.categoria||"").toLowerCase().indexOf(q)>=0
+        || String(l.descricao||"").toLowerCase().indexOf(q)>=0;
+  });
+  if (!achadas.length){
+    area.innerHTML = '<div class="empty"><div class="empty-ic"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg></div>'
+      + '<h3>Nenhuma loja encontrada</h3><p>'
+      + (lojasCache.length
+          ? 'Nenhuma loja parceira combina com essa busca. Tente pelo nome da loja ou pela categoria.'
+          : 'Ainda não há lojas cadastradas na rede, então a busca não tem o que mostrar por enquanto.')
+      + '</p><button type="button" id="searchReset">Limpar busca</button></div>';
+    $("searchReset").addEventListener("click", limparBusca);
+    return;
+  }
+  area.innerHTML = '<div class="lojas-grid">'+achadas.map(lojaCardHtml).join("")+'</div>';
+  ligarCardsLoja(area);
+}
+searchInput.addEventListener("input", aplicarBusca);
+function limparBusca(){ searchInput.value=""; aplicarBusca(); searchInput.focus(); }
+$("searchClear").addEventListener("click", limparBusca);
+
+/* ---------- Página da loja + catálogo ---------- */
+function itemHtml(item, regras){
+  var preco = num(item.preco,0);
+  var promo = (item.precoPromo!=null && num(item.precoPromo,0)>0 && num(item.precoPromo,0)<preco)
+    ? num(item.precoPromo,0) : null;
+  var efetivo = promo!=null ? promo : preco;
+  var percentual = item.percentualPontos!=null ? num(item.percentualPontos,0) : num(regras.percentualPadrao,0);
+  var devolve = efetivo * percentual / 100;
+  var saldo = cliente ? cliente.saldoPontos : 0;
+  var limitePct = num(regras.limitePorCompraPct,0);
+  var saldoMinimo = num(regras.saldoMinimo,0);
+  var usando;
+  if (saldo<=0){
+    usando = 'Você ainda não tem saldo. Comprando este item, ganha <strong>'+brl(devolve)+'</strong> para a próxima loja.';
+  } else if (saldo < saldoMinimo){
+    usando = 'Seu saldo é <strong>'+brl(saldo)+'</strong>; esta loja aceita usar a partir de <strong>'+brl(saldoMinimo)+'</strong>.';
+  } else {
+    var desconto = Math.min(saldo, limitePct>0 ? efetivo*limitePct/100 : saldo);
+    usando = 'Usando seu saldo: você pagaria <strong>'+brl(Math.max(0,efetivo-desconto))+'</strong>'
+      + ' (desconto de '+brl(desconto)+(limitePct>0 ? ', até '+pct(limitePct)+' do valor' : '')+').';
+  }
+  var tipoLbl = item.tipo==="servico" ? "Serviço" : item.tipo==="combo" ? "Combo" : "Produto";
+  var foto = fotoSrc(item.fotoUrl)
+    ? '<img src="'+esc(fotoSrc(item.fotoUrl))+'" alt="" loading="lazy" onerror="this.remove()" />'
+    : '<svg class="icon" aria-hidden="true"><use href="#i-gift"/></svg>';
+  return '<article class="item-card"><div class="item-foto">'+foto+'</div><div class="item-body">'
+    + '<h3>'+esc(item.nome||"Item")+'</h3>'
+    + '<div class="loja-meta"><span class="tag">'+tipoLbl+'</span>'
+    + (item.promocao || promo!=null ? '<span class="tag promo">Promoção</span>' : '') + '</div>'
+    + (item.descricao ? '<p class="desc">'+esc(item.descricao)+'</p>' : '')
+    + '<div class="preco-row"><span class="preco">'+brl(efetivo)+'</span>'
+    + (promo!=null ? '<span class="preco-de">'+brl(preco)+'</span>' : '') + '</div>'
+    + '<div class="devolve">Devolve '+pct(percentual)+' = '+brl(devolve)+' em pontos</div>'
+    + '<p class="usando-saldo">'+usando+'</p>'
+    + '</div></article>';
+}
+async function abrirLoja(lojaId){
+  lojaAbertaId = lojaId;
+  mostrar("loja");
+  var area = $("lojaArea");
+  area.innerHTML = '<div class="loading-box"><div class="spinner" aria-hidden="true"></div><span>Carregando a loja…</span></div>';
+  try {
+    var F = FB.F;
+    var lSnap = await F.getDoc(F.doc(FB.db,"lojas",lojaId));
+    if (!lSnap.exists() || lSnap.data().ativa!==true){
+      area.innerHTML = estadoErro("Esta loja não está disponível na rede no momento.", "lojaRetry");
+      $("lojaRetry").addEventListener("click", function(){ mostrar("inicio"); });
+      return;
+    }
+    var loja = Object.assign({id:lSnap.id}, lSnap.data());
+    var regras = loja.regras || {};
+    var itens = [];
+    var erroCatalogo = null;
+    try {
+      var q = F.query(F.collection(FB.db,"lojas",lojaId,"catalogo"), F.where("ativo","==",true));
+      var snap = await F.getDocs(q);
+      itens = snap.docs.map(function(d){ return Object.assign({id:d.id}, d.data()); });
+      itens.sort(function(a,b){
+        var pa = (b.promocao?1:0)-(a.promocao?1:0);
+        return pa || String(a.nome||"").localeCompare(String(b.nome||""),"pt-BR");
+      });
+    } catch(e){ erroCatalogo = msgErro(e); }
+
+    var foto = fotoSrc(loja.fotoCapaUrl)
+      ? '<img src="'+esc(fotoSrc(loja.fotoCapaUrl))+'" alt="" onerror="this.remove()" />'
+      : '<svg class="icon" aria-hidden="true"><use href="#i-store"/></svg>';
+    var whats = soDigitos(loja.whatsapp||loja.telefone||"");
+    var info = "";
+    if (loja.categoria) info += '<span><strong>Categoria:</strong> '+esc(loja.categoria)+'</span>';
+    if (loja.endereco) info += '<span><strong>Endereço:</strong> '+esc(loja.endereco)+'</span>';
+    if (loja.horario) info += '<span><strong>Horário:</strong> '+esc(loja.horario)+'</span>';
+    if (loja.telefone) info += '<span><strong>Telefone:</strong> '+esc(loja.telefone)+'</span>';
+    info += '<span><strong>Pontos:</strong> devolve até '+pct(regras.percentualPadrao)
+      + (num(regras.limitePorCompraPct,0)>0 ? ' e aceita usar até '+pct(regras.limitePorCompraPct)+' do valor da compra em saldo' : '')
+      + (num(regras.saldoMinimo,0)>0 ? ', a partir de '+brl(regras.saldoMinimo)+' de saldo' : '') + '.</span>';
+
+    var catalogoHtml;
+    if (erroCatalogo) catalogoHtml = estadoErro(erroCatalogo, "catalogoRetry");
+    else if (!itens.length)
+      catalogoHtml = '<div class="empty"><div class="empty-ic"><svg class="icon" aria-hidden="true"><use href="#i-gift"/></svg></div>'
+        + '<h3>Catálogo em preparação</h3><p>Esta loja ainda não publicou produtos ou serviços. Volte em breve para ver o que ela oferece e quanto devolve em pontos.</p></div>';
+    else catalogoHtml = '<div class="itens-grid">'+itens.map(function(i){ return itemHtml(i,regras); }).join("")+'</div>';
+
+    area.innerHTML =
+      '<div class="loja-hero"><div class="loja-hero-foto">'+foto+'</div><div class="loja-hero-body">'
+      + '<h1>'+esc(loja.nome||"Loja parceira")+'</h1>'
+      + '<div class="loja-meta">'
+      + (loja.categoria ? '<span class="tag">'+esc(loja.categoria)+'</span>' : '')
+      + '<span class="tag '+(loja.aberto?'on':'off')+'">'+(loja.aberto?'Aberta agora':'Fechada no momento')+'</span></div>'
+      + (loja.descricao ? '<p style="color:var(--muted);line-height:1.55;margin-top:10px">'+esc(loja.descricao)+'</p>' : '')
+      + '<div class="loja-info">'+info+'</div>'
+      + (whats.length>=10
+          ? '<a class="whats-btn" target="_blank" rel="noopener" href="https://wa.me/'+(whats.length<=11?"55":"")+whats+'">Falar com a loja no WhatsApp</a>'
+          : '')
+      + '</div></div>'
+      + '<div class="sec"><div class="sec-head"><div><h2>Catálogo</h2>'
+      + '<p>Preço, % que devolve e quanto você pagaria usando seu saldo de '+brl(cliente?cliente.saldoPontos:0)+'.</p></div></div>'
+      + catalogoHtml + '</div>';
+    var retry = $("catalogoRetry");
+    if (retry) retry.addEventListener("click", function(){ abrirLoja(lojaId); });
+  } catch(e){
+    area.innerHTML = estadoErro(msgErro(e), "lojaRetry");
+    $("lojaRetry").addEventListener("click", function(){ abrirLoja(lojaId); });
+  }
+}
+
+/* Foto da loja/item: data URL comprimida guardada no Firestore
+   (fotoCapaUrl/fotoUrl), sem Firebase Storage. Aceita data:image/
+   e http(s); vazio ou inválido cai no ícone, sem quebrar. */
+function fotoSrc(v){
+  var s = String(v||"").trim();
+  if (/^data:image\/(png|jpe?g|webp|gif);base64,/i.test(s)) return s;
+  if (/^https?:\/\//i.test(s)) return s;
+  return "";
+}
+
+/* ---------- Meus pontos: extrato e lojas vinculadas ---------- */
+function dataFmt(ts){
+  try {
+    var d = ts && ts.toDate ? ts.toDate() : (ts ? new Date(ts) : null);
+    if (!d || isNaN(d)) return "";
+    return d.toLocaleDateString("pt-BR")+" · "+d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
+  } catch(e){ return ""; }
+}
+function movTitulo(m){
+  if (m.tipo==="uso" || m.tipo==="desconto" || m.tipo==="resgate") return "Desconto usado";
+  if (m.tipo==="estorno") return "Estorno de pontos";
+  if (m.tipo==="expiracao") return "Pontos expirados";
+  return "Pontos ganhos";
+}
+function renderExtrato(erro){
+  var area = $("extratoArea");
+  if (erro){
+    area.innerHTML = '<p class="panel-empty">'+esc(erro)+'</p>'
+      + '<button type="button" class="auth-link" id="extratoRetry">Tentar de novo</button>';
+    $("extratoRetry").addEventListener("click", carregarExtratoEConhecidas);
+    $("wExtrato").innerHTML = '<p class="w-empty">Não foi possível carregar o extrato agora.</p>';
+    return;
+  }
+  var ganhou = 0, usou = 0;
+  extratoCache.forEach(function(m){ ganhou += num(m.pontosGanhos,0); usou += num(m.descontoUsado,0); });
+  $("statGanhou").textContent = brl(ganhou);
+  $("statUsou").textContent = brl(usou);
+  if (!extratoCache.length){
+    area.innerHTML = '<p class="panel-empty">Nenhuma movimentação ainda. Sua conta começa zerada — na primeira compra numa loja parceira, os pontos ganhos aparecem aqui.</p>';
+    $("wExtrato").innerHTML = '<p class="w-empty">Nenhuma movimentação ainda — sua conta começa zerada. Na primeira compra, os pontos aparecem aqui.</p>';
+    return;
+  }
+  area.innerHTML = extratoCache.map(function(m){
+    var ganho = num(m.pontosGanhos,0), uso = num(m.descontoUsado,0);
+    var valor = ganho>0 ? '<strong class="mov-plus">+ '+brl(ganho)+'</strong>'
+              : uso>0 ? '<strong class="mov-minus">− '+brl(uso)+'</strong>' : '<strong>'+brl(0)+'</strong>';
+    var sub = [m.lojaNome, m.itemNome, dataFmt(m.criadoEm)].filter(Boolean).join(" · ");
+    return '<div class="mov-row"><div><div class="mov-t">'+esc(movTitulo(m))+'</div>'
+      + (sub ? '<div class="mov-s">'+esc(sub)+'</div>' : '')
+      + (num(m.valorCompra,0)>0 ? '<div class="mov-s">Compra de '+brl(m.valorCompra)+'</div>' : '')
+      + '</div><div class="mov-val">'+valor
+      + (m.saldoApos!=null ? '<span>Saldo: '+brl(m.saldoApos)+'</span>' : '')
+      + '</div></div>';
+  }).join("");
+  $("wExtrato").innerHTML = extratoCache.slice(0,5).map(function(m){
+    var ganho = num(m.pontosGanhos,0), uso = num(m.descontoUsado,0);
+    var valor = ganho>0 ? '+ '+brl(ganho) : uso>0 ? '− '+brl(uso) : brl(0);
+    return '<div class="w-mov"><span>'+esc(movTitulo(m))+(m.lojaNome?' · '+esc(m.lojaNome):'')+'</span><strong>'+valor+'</strong></div>';
+  }).join("");
+}
+function renderConhecidas(){
+  var area = $("conhecidasArea");
+  if (!conhecidasCache.length){
+    $("conhecidasSub").textContent = "Você ainda não comprou em nenhuma loja da rede. Na primeira compra, a loja passa a te reconhecer pelo CPF — sem cadastrar de novo nas outras.";
+    area.innerHTML = '<p class="panel-empty">Nenhuma loja ainda.</p>';
+    $("wLojas").innerHTML = '<p class="w-empty">Nenhuma ainda. Mostre este QR na primeira loja parceira e ela já passa a te reconhecer pelo CPF.</p>';
+    return;
+  }
+  $("conhecidasSub").textContent = "Estas lojas já te reconhecem pelo CPF — e seu saldo vale em todas as lojas da rede.";
+  area.innerHTML = conhecidasCache.map(function(l){
+    return '<button type="button" class="conhecida-row" data-loja="'+esc(l.id)+'">'
+      + '<span><strong>'+esc(l.nome||"Loja parceira")+'</strong>'
+      + (l.categoria ? '<span>'+esc(l.categoria)+'</span>' : '') + '</span>'
+      + '<svg class="icon" aria-hidden="true"><use href="#i-store"/></svg></button>';
+  }).join("");
+  ligarCardsLoja(area);
+  $("wLojas").innerHTML = conhecidasCache.map(function(l){
+    return '<div class="w-mov"><span>'+esc(l.nome||"Loja parceira")+'</span>'
+      + (l.categoria ? '<strong>'+esc(l.categoria)+'</strong>' : '') + '</div>';
+  }).join("");
+}
+async function carregarExtratoEConhecidas(){
+  if (!cliente || !FB) return;
+  var F = FB.F;
+  try {
+    var q = F.query(
+      F.collection(FB.db,"clientes",cliente.id,"extrato"),
+      F.orderBy("criadoEm","desc"), F.limit(50));
+    var snap = await F.getDocs(q);
+    extratoCache = snap.docs.map(function(d){ return Object.assign({id:d.id}, d.data()); });
+    renderExtrato(null);
+  } catch(e){
+    extratoCache = [];
+    renderExtrato(msgErro(e));
+  }
+  try {
+    var lojas = [];
+    for (var i=0;i<cliente.lojasIds.length;i++){
+      var id = cliente.lojasIds[i];
+      var conhecida = (lojasCache||[]).filter(function(l){ return l.id===id; })[0];
+      if (conhecida){ lojas.push(conhecida); continue; }
+      try {
+        var s = await F.getDoc(F.doc(FB.db,"lojas",id));
+        if (s.exists()) lojas.push(Object.assign({id:s.id}, s.data()));
+        else lojas.push({id:id, nome:"Loja parceira"});
+      } catch(e2){ lojas.push({id:id, nome:"Loja parceira"}); }
+    }
+    conhecidasCache = lojas;
+  } catch(e){ conhecidasCache = []; }
+  renderConhecidas();
+}
+
+/* ---------- QR do cartão: codifica o clienteId (nunca o CPF) ---------- */
+var qrLibPromise = null;
+function carregarQrLib(){
+  if (window.QRCode) return Promise.resolve(true);
+  if (qrLibPromise) return qrLibPromise;
+  qrLibPromise = new Promise(function(resolve){
+    var s = document.createElement("script");
+    var timer = setTimeout(function(){ resolve(false); }, 5000);
+    s.src = "https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js";
+    s.onload = function(){ clearTimeout(timer); resolve(!!window.QRCode); };
+    s.onerror = function(){ clearTimeout(timer); resolve(false); };
+    document.head.appendChild(s);
+  });
+  return qrLibPromise;
+}
+function qrFallback(el){
+  el.innerHTML = '<div class="qr-fallback"><span>Seu ID na rede</span><strong>'
+    + esc(cliente ? cliente.idRede : "—") + '</strong><span>Informe este ID no balcão</span></div>';
+}
+async function renderQr(el){
+  if (!el || !cliente) return;
+  var ok = await carregarQrLib();
+  if (!cliente) return;
+  if (!ok || !window.QRCode){ qrFallback(el); return; }
+  try {
+    el.innerHTML = "";
+    new window.QRCode(el, {
+      text: cliente.id,
+      width: 256, height: 256,
+      colorDark: "#06392a", colorLight: "#ffffff",
+      correctLevel: window.QRCode.CorrectLevel.M
+    });
+    // qrcodejs gera img/canvas: garante que preencha a caixa
+    el.querySelectorAll("img,canvas").forEach(function(n){
+      n.style.width = "100%"; n.style.height = "100%"; n.style.display = "block";
+    });
+  } catch(e){ qrFallback(el); }
+}
+
+/* ---------- Carteira digital ---------- */
+var walletOverlay = $("walletOverlay");
+var walletInner = $("walletInner");
+var walletUltimoFoco = null;
+function atualizarCarteira(){
+  if (!cliente) return;
+  var saldo = brl(cliente.saldoPontos);
+  $("wNome").textContent = cliente.nome || "—";
+  $("wId").textContent = cliente.idRede;
+  $("wCpf").textContent = cpfMascarado(cliente.cpf);
+  $("wSaldo").textContent = saldo;
+  $("wbNome").textContent = cliente.nome || "—";
+  $("wbId").textContent = cliente.idRede;
+  $("wbCpf").textContent = cpfMascarado(cliente.cpf);
+  $("wbEmail").textContent = cliente.email || "—";
+  $("wbTelefone").textContent = cliente.telefone || "—";
+  $("wbSaldo").textContent = saldo;
+}
+function virarCarteira(virar){
+  var flipped = (typeof virar === "boolean") ? virar : !walletInner.classList.contains("flipped");
+  walletInner.classList.toggle("flipped", flipped);
+  $("walletFront").setAttribute("aria-hidden", flipped ? "true" : "false");
+  $("walletBack").setAttribute("aria-hidden", flipped ? "false" : "true");
+  $("walletFlip").setAttribute("aria-pressed", flipped ? "true" : "false");
+  $("walletFlipTxt").textContent = flipped ? "Voltar para o QR" : "Virar cartão";
+}
+function abrirCarteira(){
+  if (!cliente) return;
+  atualizarCarteira();
+  renderQr($("walletQr"));
+  virarCarteira(false);
+  walletUltimoFoco = document.activeElement;
+  walletOverlay.classList.add("open");
+  walletOverlay.scrollTop = 0;
+  document.body.style.overflow = "hidden";
+  setTimeout(function(){ $("walletClose").focus(); }, 40);
+}
+function fecharCarteira(){
+  if (!walletOverlay.classList.contains("open")) return;
+  walletOverlay.classList.remove("open");
+  document.body.style.overflow = "";
+  virarCarteira(false);
+  if (walletUltimoFoco && walletUltimoFoco.focus) walletUltimoFoco.focus();
+  walletUltimoFoco = null;
+}
+function irParaSecaoPainel(id){
+  fecharCarteira();
+  mostrar("painel");
+  setTimeout(function(){
+    var el = $(id);
+    if (el) el.scrollIntoView({behavior:"smooth", block:"start"});
+  }, 60);
+}
+$("memberCard").addEventListener("click", abrirCarteira);
+$("memberCard").addEventListener("keydown", function(e){
+  if (e.key==="Enter" || e.key===" " || e.key==="Spacebar"){ e.preventDefault(); abrirCarteira(); }
+});
+$("walletClose").addEventListener("click", fecharCarteira);
+$("walletFlip").addEventListener("click", function(){ virarCarteira(); });
+$("walletExtrato").addEventListener("click", function(){ irParaSecaoPainel("extratoCard"); });
+$("walletLojas").addEventListener("click", function(){ irParaSecaoPainel("conhecidasCard"); });
+walletOverlay.addEventListener("click", function(e){ if (e.target===walletOverlay) fecharCarteira(); });
+document.addEventListener("keydown", function(e){
+  if (!walletOverlay.classList.contains("open")) return;
+  if (e.key==="Escape"){ fecharCarteira(); return; }
+  if (e.key!=="Tab") return;
+  var focaveis = walletOverlay.querySelectorAll("button");
+  if (!focaveis.length) return;
+  var primeiro = focaveis[0], ultimo = focaveis[focaveis.length-1];
+  if (e.shiftKey && document.activeElement===primeiro){ e.preventDefault(); ultimo.focus(); }
+  else if (!e.shiftKey && document.activeElement===ultimo){ e.preventDefault(); primeiro.focus(); }
+});
+
+/* ---------- Início ---------- */
+window.addEventListener("offline", function(){
+  toast("Você ficou sem internet. Algumas informações podem não carregar.");
+});
+iniciarFirebase().catch(function(e){
+  sdkErro = true;
+  console.warn("Firebase não carregou:", e && e.message ? e.message : e);
+  mostrarAuth("main");
+  alerta("authAlert","Não foi possível carregar o serviço de contas (Firebase). Confira sua internet e recarregue a página para entrar.","err");
+});
+
+</script>
+<!-- ===== PWA: instalar como aplicativo ===== -->
+<style>
+  #pwa-install{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:9998;
+    max-width:520px;margin:0 auto;background:#07382a;color:#fff;border-radius:18px;padding:14px 16px;
+    box-shadow:0 18px 44px rgba(0,0,0,.35);display:none;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+  #pwa-install.show{display:block}
+  #pwa-install .pi-row{display:flex;gap:12px;align-items:center}
+  #pwa-install img{width:46px;height:46px;border-radius:12px;flex:none}
+  #pwa-install strong{display:block;font-size:.98rem;line-height:1.25}
+  #pwa-install p{margin:2px 0 0;font-size:.84rem;opacity:.88;line-height:1.35}
+  #pwa-install .pi-actions{display:flex;gap:8px;margin-top:12px}
+  #pwa-install button{flex:1;min-height:44px;border-radius:12px;border:0;font:inherit;font-weight:800;cursor:pointer}
+  #pwa-install .pi-go{background:#a8e063;color:#06392a}
+  #pwa-install .pi-later{background:rgba(255,255,255,.14);color:#fff;flex:0 0 104px}
+  #pwa-install .pi-ios{display:none;margin-top:10px;font-size:.88rem;line-height:1.5;background:rgba(255,255,255,.10);
+    border-radius:12px;padding:10px 12px}
+  #pwa-install.ios .pi-ios{display:block}
+  @media (min-width:860px){ #pwa-install{left:auto;right:22px;bottom:22px;width:400px} }
+</style>
+<div id="pwa-install" role="dialog" aria-label="Instalar aplicativo">
+  <div class="pi-row">
+    <img src="icons/icon-192.png" alt="">
+    <div>
+      <strong>Instalar o Shopping de Pontos</strong>
+      <p>Vira um ícone na tela inicial do celular, igual aplicativo — sem baixar da loja de apps.</p>
+    </div>
+  </div>
+  <div class="pi-ios">No iPhone/iPad: toque em <strong>Compartilhar</strong> (o quadrado com a seta pra cima) e depois em <strong>“Adicionar à Tela de Início”</strong>.</div>
+  <div class="pi-actions">
+    <button type="button" class="pi-go" id="pwa-install-go">Instalar aplicativo</button>
+    <button type="button" class="pi-later" id="pwa-install-later">Agora não</button>
+  </div>
+</div>
+<script>
+(function(){
+  "use strict";
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function(){
+      navigator.serviceWorker.register("./sw.js").catch(function(){});
+    });
+  }
+  var box = document.getElementById("pwa-install");
+  var go = document.getElementById("pwa-install-go");
+  var later = document.getElementById("pwa-install-later");
+  var standalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+  if (standalone) return; // já instalado: não mostra convite
+  try { if (sessionStorage.getItem("pwa-install-dismissed")) return; } catch(e){}
+  var deferred = null;
+  var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  window.addEventListener("beforeinstallprompt", function(ev){
+    ev.preventDefault(); deferred = ev; box.classList.add("show");
+  });
+  window.addEventListener("appinstalled", function(){ box.classList.remove("show"); deferred = null; });
+  if (isIOS) { box.classList.add("ios","show"); go.textContent = "Como instalar"; }
+  go.addEventListener("click", function(){
+    if (deferred) {
+      deferred.prompt();
+      deferred.userChoice.then(function(choice){
+        if (choice && choice.outcome === "accepted") box.classList.remove("show");
+        deferred = null;
+      }).catch(function(){});
+    } else if (isIOS) {
+      box.querySelector(".pi-ios").scrollIntoView({block:"nearest"});
+    }
+  });
+  later.addEventListener("click", function(){
+    box.classList.remove("show");
+    try { sessionStorage.setItem("pwa-install-dismissed","1"); } catch(e){}
+  });
+})();
+</script>
+</body>
+</html>
